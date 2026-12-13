@@ -1,0 +1,112 @@
+"use server";
+
+import { z } from "zod";
+import { getActionUser } from "@/features/auth/server";
+import { getTeamById } from "@/features/teams/server";
+import { prisma } from "@/lib/prisma";
+import type { Prisma } from "@/generated/prisma/client";
+import { getUtcDueDateBoundaries, isValidUuid, TASK_STATUS_LABELS, type TaskPriorityValue, type TaskStatusValue } from "@/features/tasks/validation";
+import { getAssistantToolsForRole, parseAssistantToolCall } from "./intent";
+import { buildSystemInstructions, publicText } from "./prompts";
+import { callAssistantProvider, resolveAssistantProvider } from "./provider";
+
+export type ChatTurn = {role:"user"|"assistant"; content:string};
+export type AssistantDraftPayload = {title:string;projectId:string;description:string;priority:TaskPriorityValue;dueDate:string;assignedToId:string|null};
+export type AssistantAnswer =
+  | {type:"message";message:string}
+  | {type:"matches";summary:string;rows:{label:string;href:string}[]}
+  | {type:"draft";draft:AssistantDraftPayload}
+  | {type:"status";taskId:string;title:string;status:TaskStatusValue};
+
+const turns = z.array(z.strictObject({role:z.enum(["user","assistant"]),content:z.string().trim().min(1).max(1600)})).max(16);
+const questionSchema = z.string().trim().min(1).max(1200);
+
+function uniqueId(name:string|null|undefined, options:{id:string;name:string|null}[]) {
+  if (!name) return null;
+  const matches=options.filter(item=>item.name?.trim().toLowerCase()===name.trim().toLowerCase());
+  return matches.length===1 ? matches[0].id : null;
+}
+
+// Preserve the rest of a valid draft when the model supplies an impossible calendar date.
+function parseProposal(name:string,args:string) {
+  try { return parseAssistantToolCall(name,args); }
+  catch (error) {
+    if (name==="prepare_task" && error instanceof z.ZodError && error.issues.every(i=>i.path[0]==="dueDate")) {
+      return parseAssistantToolCall(name,JSON.stringify({...JSON.parse(args),dueDate:null}));
+    }
+    throw error;
+  }
+}
+
+export async function askAssistant(teamId:string,question:string,history:ChatTurn[]=[]):Promise<AssistantAnswer> {
+  const arabic=typeof question==="string" && /\p{Script=Arabic}/u.test(question);
+  const say=(en:string,ar:string):string=>arabic?ar:en;
+  const message=(en:string,ar:string):AssistantAnswer=>({type:"message",message:say(en,ar)});
+  if (typeof teamId!=="string" || !isValidUuid(teamId)) return message("Invalid workspace.","مساحة العمل غير صالحة.");
+  const input=questionSchema.safeParse(question), past=turns.safeParse(history);
+  if (!input.success || !past.success) return message("Enter a shorter workspace request.","أدخل طلباً أقصر يتعلق بمساحة العمل.");
+  try {
+    const user=await getActionUser();
+    if (!user) return message("Sign in to use the assistant.","سجّل الدخول لاستخدام المساعد.");
+    const context=await getTeamById(teamId,user.id);
+    if (!context) return message("Workspace unavailable.","مساحة العمل غير متاحة.");
+    const role=context.membership.role;
+    const config=resolveAssistantProvider();
+    if (!config) return message("Ask your administrator to configure the assistant.","اطلب من المسؤول إعداد المساعد.");
+    const scope={teamId,deletedAt:null,team:{deletedAt:null}};
+    const taskScope={...scope,project:{deletedAt:null}};
+    const [projects,members]=await Promise.all([
+      prisma.project.findMany({where:scope,select:{id:true,name:true}}),
+      prisma.teamMember.findMany({where:{teamId,team:{deletedAt:null},user:{deletedAt:null}},select:{user:{select:{id:true,name:true}},role:true}}),
+    ]);
+    const now=new Date();
+    const instructions=buildSystemInstructions({userName:user.name,role,teamName:context.team.name,todayUtc:now.toISOString().slice(0,10),
+      projectNames:projects.map(p=>p.name),memberNames:members.flatMap(m=>m.user.name?[m.user.name]:[])});
+    const output=await callAssistantProvider({config,instructions,tools:getAssistantToolsForRole(role),
+      messages:[...past.data,{role:"user" as const,content:input.data}].map(t=>({...t,content:publicText(t.content)}))});
+    if (!output.ok) return output.errorCode==="RATE_LIMIT"
+      ? message("Usage limit reached. Try again later.","تم بلوغ حد الاستخدام. حاول لاحقاً.")
+      : message("The assistant is unavailable.","المساعد غير متاح حالياً.");
+    if (output.kind==="text") return {type:"message",message:output.text};
+    const intent=parseProposal(output.name,output.argumentsJson);
+    switch(intent.kind) {
+      case "prepare_task":
+        if (role==="MEMBER") return message("Only owners and managers can create tasks.","إنشاء المهام متاح للمالك والمدير فقط.");
+        return {type:"draft",draft:{title:intent.title,projectId:uniqueId(intent.project,projects)??"",description:intent.description,priority:intent.priority,
+          dueDate:intent.dueDate,assignedToId:uniqueId(intent.assignee,members.map(m=>m.user))}};
+      case "workspace_summary": {
+        const [tasks,overdue]=await Promise.all([prisma.task.count({where:taskScope}),prisma.task.count({where:{...taskScope,status:{not:"DONE"},dueDate:{lt:getUtcDueDateBoundaries("overdue",now).lt}}})]);
+        return message(`${projects.length} projects, ${tasks} tasks, ${overdue} overdue.`,`المشاريع: ${projects.length}، المهام: ${tasks}، المتأخرة: ${overdue}.`);
+      }
+      case "project_status": {
+        const records=await prisma.project.findMany({where:{...scope,name:{contains:intent.name,mode:"insensitive"}},select:{id:true,name:true,status:true},orderBy:[{name:"asc"},{id:"asc"}],take:10});
+        return {type:"matches",summary:records.length?say("Matching projects","المشاريع المطابقة"):say("No matching projects.","لا توجد مشاريع مطابقة."),
+          rows:records.map(p=>({label:`${p.name} · ${p.status}`,href:`/teams/${teamId}/projects/${p.id}`}))};
+      }
+      case "change_task_status": {
+        const matches=await prisma.task.findMany({where:{...taskScope,title:{equals:intent.name,mode:"insensitive"},
+          ...(intent.project?{project:{deletedAt:null,name:{equals:intent.project,mode:"insensitive"}}}:{}),...(role==="MEMBER"?{assignedToId:user.id}:{})},
+          select:{id:true,title:true},take:2});
+        if(matches.length!==1) return message(matches.length?"Please specify the project to identify this task.":"No editable task matches that title.",
+          matches.length?"حدد المشروع لتمييز المهمة.":"لا توجد مهمة مطابقة يمكنك تعديلها.");
+        return {type:"status",taskId:matches[0].id,title:matches[0].title,status:intent.status};
+      }
+      case "list_tasks": case "my_tasks": {
+        const where:Prisma.TaskWhereInput={...taskScope,priority:intent.priority,status:intent.status};
+        if (intent.kind==="my_tasks") where.assignedToId=user.id;
+        if (intent.project) where.project={deletedAt:null,name:{equals:intent.project,mode:"insensitive"}};
+        if (intent.name) where.title={contains:intent.name,mode:"insensitive"};
+        if (intent.due) {
+          const {excludeDone,...range}=getUtcDueDateBoundaries(intent.due,now);
+          where.dueDate=range;
+          if(excludeDone) where.status={not:"DONE",equals:intent.status};
+        }
+        const tasks=await prisma.task.findMany({where,select:{title:true,status:true,project:{select:{name:true}}},orderBy:[{updatedAt:"desc"},{id:"asc"}],take:10});
+        return {type:"matches",summary:tasks.length?say("Matching tasks (up to 10)","المهام المطابقة (حتى 10)"):say("No matching tasks.","لا توجد مهام مطابقة."),
+          rows:tasks.map(t=>({label:`${t.title} · ${t.project.name} · ${TASK_STATUS_LABELS[t.status]}`,href:`/teams/${teamId}/tasks?q=${encodeURIComponent(t.title)}`}))};
+      }
+    }
+  } catch {
+    return message("I couldn't complete that request. Please check the details and try again.","تعذر إكمال الطلب. تحقق من التفاصيل وحاول مجدداً.");
+  }
+}
