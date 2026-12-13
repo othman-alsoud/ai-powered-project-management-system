@@ -87,6 +87,10 @@ flowchart LR
 
 ---
 
+## Phase 5 — Milestone 5.1: Workspace AI Assistant (Active / Approved Extension)
+
+Ship the team-scoped assistant, including live Prisma queries, role checks, bilingual responses and accessible confirmation controls.
+
 ## 7. Open Questions & Pending Decisions
 
 > [!WARNING]

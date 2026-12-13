@@ -104,6 +104,13 @@ The system defines three team-scoped roles. A user's permissions are evaluated s
 
 ---
 
+## 8A. Workspace AI Assistant
+
+- **REQ-AI-01:** Answer workspace questions in Arabic or English using live, active team records. Refuse off-topic requests.
+- **REQ-AI-02:** Enforce the existing task permission matrix on the server for every tool.
+- **REQ-AI-03:** Present editable task creation proposals and status confirmations before invoking the existing task actions.
+- **REQ-AI-04:** Use a server-only Google AI Studio key. Send display names, roles, project names, UTC date and sanitized conversation text. Exclude emails, credentials and internal IDs from model context.
+
 ## 9. Non-Functional Requirements
 
 - **NFR-SEC-01 (Tenant Boundary Verification)**: Every Server Action and Route Handler must independently verify that the caller is an active member of the requested `teamId` before executing database queries.
