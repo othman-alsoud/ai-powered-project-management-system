@@ -61,7 +61,7 @@ export async function askAssistant(teamId:string,question:string,history:ChatTur
     ]);
     const now=new Date();
     const instructions=buildSystemInstructions({userName:user.name,role,teamName:context.team.name,todayUtc:now.toISOString().slice(0,10),
-      projectNames:projects.map(p=>p.name),memberNames:members.flatMap(m=>m.user.name?[m.user.name]:[])});
+      projectNames:projects.map(p=>p.name),memberNames:members.flatMap(m=>m.user.name?[m.user.name]:[])}) + (arabic ? " Reply in Arabic for this turn." : " Reply in English for this turn.");
     const output=await callAssistantProvider({config,instructions,tools:getAssistantToolsForRole(role),
       messages:[...past.data,{role:"user" as const,content:input.data}].map(t=>({...t,content:publicText(t.content)}))});
     if (!output.ok) return output.errorCode==="RATE_LIMIT"

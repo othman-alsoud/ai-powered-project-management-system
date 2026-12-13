@@ -8,7 +8,7 @@ import { getFocusableElements, trapFocusOnKeyDown } from "@/components/ui/modal-
 import { createTaskAction, updateTaskStatusAction } from "@/features/tasks/actions";
 import type { TeamTaskProjectOption } from "@/features/tasks/server";
 import { TASK_PRIORITY_VALUES, TASK_STATUS_LABELS, TASK_TITLE_MAX_LENGTH, TASK_DESCRIPTION_MAX_LENGTH } from "@/features/tasks/validation";
-import { askAssistant, type AssistantAnswer, type ChatTurn } from "./actions";
+import { askAssistant, type AssistantAnswer, type ChatTurn, type AssistantDraftPayload } from "./actions";
 
 export type AssistantMemberOption = { id: string; name: string | null; role: TeamRole };
 type Options = { projects: TeamTaskProjectOption[]; members: AssistantMemberOption[] } | null;
@@ -20,11 +20,11 @@ const field = control + " w-full border-slate-300 bg-white dark:border-slate-600
 const primary = control + " border-teal-700 bg-teal-700 text-white hover:bg-teal-800 disabled:opacity-50";
 const secondary = control + " border-slate-300 bg-white hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800";
 
-export function ConfirmationCard({ proposal, role, options, busy, onConfirm, onCancel }: {
+export function ConfirmationCard({ proposal, role, options, busy, onDraftChange, onConfirm, onCancel }: {
   proposal: Proposal; role: TeamRole; options: Options; busy: boolean;
-  onConfirm: (value: Proposal) => void; onCancel: () => void;
+  onDraftChange: (draft: AssistantDraftPayload) => void; onConfirm: (value: Proposal) => void; onCancel: () => void;
 }) {
-  const [draft, setDraft] = useState(proposal.type === "draft" ? proposal.draft : null);
+  const draft = proposal.type === "draft" ? proposal.draft : null;
   const cancel = <button type="button" disabled={busy} onClick={onCancel} className={secondary}>Cancel</button>;
   if (proposal.type === "status") return <div className="space-y-2">
     <p dir="auto">{proposal.title} → {TASK_STATUS_LABELS[proposal.status]}</p>
@@ -33,17 +33,17 @@ export function ConfirmationCard({ proposal, role, options, busy, onConfirm, onC
   if (!draft || role === "MEMBER" || !options) return null;
   return <form className="grid gap-2 rounded-lg border border-slate-300 p-3 text-sm dark:border-slate-700"
     onSubmit={e => { e.preventDefault(); onConfirm({ type: "draft", draft }); }}>
-    <label>Title<input dir="auto" className={field} required maxLength={TASK_TITLE_MAX_LENGTH} value={draft.title} onChange={e => setDraft({...draft,title:e.target.value})}/></label>
-    <label>Project<select className={field} required value={draft.projectId} onChange={e => setDraft({...draft,projectId:e.target.value})}>
+    <label>Title<input dir="auto" className={field} required maxLength={TASK_TITLE_MAX_LENGTH} value={draft.title} onChange={e => onDraftChange({...draft,title:e.target.value})}/></label>
+    <label>Project<select aria-label="Project" className={field} required value={draft.projectId} onChange={e => onDraftChange({...draft,projectId:e.target.value})}>
       <option value="">Select project</option>{options.projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
     </select></label>
-    <label>Description<textarea dir="auto" className={field} maxLength={TASK_DESCRIPTION_MAX_LENGTH} value={draft.description} onChange={e => setDraft({...draft,description:e.target.value})}/></label>
+    <label>Description<textarea dir="auto" className={field} maxLength={TASK_DESCRIPTION_MAX_LENGTH} value={draft.description} onChange={e => onDraftChange({...draft,description:e.target.value})}/></label>
     <div className="grid grid-cols-2 gap-2">
-      <label>Priority<select className={field} value={draft.priority} onChange={e => setDraft({...draft,priority:e.target.value as typeof draft.priority})}>
+      <label>Priority<select className={field} value={draft.priority} onChange={e => onDraftChange({...draft,priority:e.target.value as typeof draft.priority})}>
         {TASK_PRIORITY_VALUES.map(p => <option key={p}>{p}</option>)}</select></label>
-      <label>Due date<input type="date" className={field} value={draft.dueDate} onChange={e => setDraft({...draft,dueDate:e.target.value})}/></label>
+      <label>Due date<input type="date" className={field} value={draft.dueDate} onChange={e => onDraftChange({...draft,dueDate:e.target.value})}/></label>
     </div>
-    <label>Assignee<select className={field} value={draft.assignedToId ?? ""} onChange={e => setDraft({...draft,assignedToId:e.target.value || null})}>
+    <label>Assignee<select className={field} value={draft.assignedToId ?? ""} onChange={e => onDraftChange({...draft,assignedToId:e.target.value || null})}>
       <option value="">Unassigned</option>{options.members.map(m => <option key={m.id} value={m.id}>{m.name ?? "Unnamed member"} · {m.role}</option>)}
     </select></label>
     <div className="flex gap-2"><button className={primary} disabled={busy || !draft.title.trim() || !draft.projectId}>Create task</button>{cancel}</div>
@@ -121,7 +121,7 @@ export function WorkspaceAssistant({ teamId, name, role, options }: { teamId:str
       aria-label="Open workspace assistant" onClick={()=>setOpen(true)} className={primary+" fixed bottom-6 left-4 z-40 grid place-items-center shadow-md md:left-auto md:right-6"}>
       <MessagesSquare aria-hidden="true" size={20}/>
     </button>
-    {open && <div className="fixed inset-0 z-50 bg-slate-950/40" onClick={e=>{if(e.target===e.currentTarget)setOpen(false);}}>
+    {open && <div className="fixed inset-0 z-50 bg-slate-950/40">
       <div ref={panel} id={dialogId} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Workspace assistant"
         className="absolute bottom-4 left-4 flex h-[min(36rem,calc(100dvh-2rem))] w-[min(26rem,calc(100vw-2rem))] flex-col rounded-lg border border-slate-300 bg-white shadow-md md:left-auto md:right-6 dark:border-slate-700 dark:bg-slate-900">
         <header className="flex items-center gap-3 border-b border-slate-200 p-3 dark:border-slate-700"><MessagesSquare className="text-teal-700 dark:text-teal-400" aria-hidden="true"/>
@@ -136,7 +136,7 @@ export function WorkspaceAssistant({ teamId, name, role, options }: { teamId:str
               {e.rows?.map((r,j)=><Link key={j} href={r.href} dir="auto" className={control+" mt-1 flex items-center underline"}>{r.label}</Link>)}
             </div>)}
           </div>
-          {proposal && <ConfirmationCard proposal={proposal} role={role} options={options} busy={busy} onConfirm={confirm} onCancel={()=>{setProposal(null);reply(arabic?"تم الإلغاء.":"Cancelled.");}}/>}
+          {proposal && <ConfirmationCard proposal={proposal} role={role} options={options} busy={busy} onDraftChange={draft=>setProposal({type:"draft",draft})} onConfirm={confirm} onCancel={()=>{setProposal(null);reply(arabic?"تم الإلغاء.":"Cancelled.");}}/>}
           {busy && <p role="status">{arabic?"جارٍ المعالجة…":"Working…"}</p>}
         </div>
         <form className="flex gap-2 border-t border-slate-200 p-3 dark:border-slate-700" onSubmit={e=>{e.preventDefault();void send(input);}}>
