@@ -3,6 +3,7 @@ import type { TeamRole } from "@/generated/prisma/client";
 // Apply to every string leaving the application, including user-authored names and chat turns.
 export function publicText(text:string):string {
   return text
+    .replace(/[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}/gi,"[redacted]")
     .replace(/\b[\w+.-]+:\/\/[^\s/]+:[^\s/]+@[^\s]+/gi,"[redacted]")
     .replace(/\b([\w-]*(?:api[_-]?key|token|password|secret|database_url|direct_url))\s*[:=]\s*(?:"[^"]*"|'[^']*'|[^\s,;]+)/gi,"$1=[redacted]")
     .replace(/[^\s<>"(),;:@]+@[^\s<>"(),;:@]+/gu,"[redacted]")

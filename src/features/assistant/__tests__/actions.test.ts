@@ -17,7 +17,7 @@ vi.mock("@/features/teams/server", () => ({ getTeamById: m.team }));
 vi.mock("@/features/comments/server", () => ({ queryActiveTaskComments: m.comments }));
 vi.mock("@/features/activity/server", () => ({ queryTeamActivityFeed: m.activity }));
 vi.mock("@/features/activity/formatters", () => ({
-  formatActivityEntry: () => ({ summary: "updated private@example.org" }),
+  formatActivityEntry: () => ({ summary: `updated private@example.org /teams/${id}/projects/${id}` }),
 }));
 vi.mock("../provider", () => ({ resolveAssistantProvider: m.config, callAssistantProvider: m.call }));
 vi.mock("@/lib/prisma", () => ({
@@ -162,7 +162,7 @@ it.each(["task_comments", "recent_activity"])(
   async (name) => {
     m.tasks.mockResolvedValue([{ id: "t", title: "Login" }]);
     m.comments.mockResolvedValue({
-      comments: [{ author: { name: "user@example.org" }, content: "updated private@example.org" }],
+      comments: [{ author: { name: "user@example.org" }, content: `updated private@example.org /teams/${id}/projects/${id}` }],
     });
     m.activity.mockResolvedValue({ items: [{ actor: { name: "user@example.org" } }] });
     m.call
@@ -179,6 +179,7 @@ it.each(["task_comments", "recent_activity"])(
     expect(m.call).toHaveBeenCalledTimes(2);
     expect(m.call.mock.calls[1][0].tools).toEqual([]);
     expect(JSON.stringify([answer, m.call.mock.calls[1]])).not.toContain("@example.org");
+    expect(JSON.stringify([answer, m.call.mock.calls[1]])).not.toContain(id);
     expect(answer).toMatchObject({ type: "message", message: expect.stringContaining("updated") });
     if (name === "recent_activity")
       expect(m.activity).toHaveBeenCalledWith(id, { projectId: "p", limit: 10 });
