@@ -261,6 +261,7 @@ function CommentConfirmationForm({ proposal, onChange }: FormProps<"comment">) {
       <label>
         Comment
         <textarea
+          aria-label="Comment"
           className={field}
           dir="auto"
           required
