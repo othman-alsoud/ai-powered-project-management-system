@@ -91,6 +91,10 @@ flowchart LR
 
 Ship the team-scoped assistant, including live Prisma queries, role checks, bilingual responses and accessible confirmation controls.
 
+### Milestone 5.2: Assistant Project Management, Task Updates, Comments & Activity (Active / Approved Extension)
+
+Extend the workspace assistant with role-gated project and task edits, assignment filters, confirmed comments and bounded activity and thread summaries. Keep destructive actions in the existing dialogs.
+
 ## 7. Open Questions & Pending Decisions
 
 > [!WARNING]
