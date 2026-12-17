@@ -1,8 +1,11 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { askAssistant } from "../actions";
-const m=vi.hoisted(()=>({auth:vi.fn(),team:vi.fn(),config:vi.fn(),call:vi.fn(),projects:vi.fn(),members:vi.fn(),tasks:vi.fn(),count:vi.fn()}));
+const m=vi.hoisted(()=>({comments:vi.fn(),activity:vi.fn(),auth:vi.fn(),team:vi.fn(),config:vi.fn(),call:vi.fn(),projects:vi.fn(),members:vi.fn(),tasks:vi.fn(),count:vi.fn()}));
 vi.mock("@/features/auth/server",()=>({getActionUser:m.auth}));
 vi.mock("@/features/teams/server",()=>({getTeamById:m.team}));
+vi.mock("@/features/comments/server",()=>({queryActiveTaskComments:m.comments}));
+vi.mock("@/features/activity/server",()=>({queryTeamActivityFeed:m.activity}));
+vi.mock("@/features/activity/formatters",()=>({formatActivityEntry:()=>({summary:"updated private@example.org"})}));
 vi.mock("../provider",()=>({resolveAssistantProvider:m.config,callAssistantProvider:m.call}));
 vi.mock("@/lib/prisma",()=>({prisma:{project:{findMany:m.projects},teamMember:{findMany:m.members},task:{findMany:m.tasks,count:m.count}}}));
 const id="12345678-1234-4234-8234-123456789abc";
@@ -48,4 +51,42 @@ it("rejects invalid history and sanitizes configuration, rate limit and parse fa
  m.call.mockResolvedValueOnce({ok:false,errorCode:"RATE_LIMIT"});expect(await askAssistant(id,"hello")).toMatchObject({type:"message",message:expect.stringMatching(/limit/i)});
  m.call.mockResolvedValueOnce({ok:true,kind:"tool_call",name:"delete_task",argumentsJson:"secret-malformed"});
  expect(JSON.stringify(await askAssistant(id,"hello"))).not.toContain("secret-malformed");
+});
+
+it.each([["unassigned",null],["ahmad","a"]])("filters tasks for %s",async(assignee,expected)=>{
+ emit("list_tasks",{assignee});await askAssistant(id,"list");
+ expect(m.tasks.mock.lastCall?.[0].where).toMatchObject({...scope,assignedToId:expected});
+});
+it("clarifies missing or duplicate members without listing tasks",async()=>{
+ for(const users of [[],[member,member]]) {
+  m.members.mockResolvedValue(users);emit("list_tasks",{assignee:"Ahmad"});
+  expect(await askAssistant(id,"filter")).toMatchObject({type:"message",message:expect.stringMatching(/member/i)});
+ }
+ expect(m.tasks).not.toHaveBeenCalled();
+});
+it.each(["task_comments","recent_activity"])("redacts %s and makes only one synthesis attempt",async name=>{
+ m.tasks.mockResolvedValue([{id:"t",title:"Login"}]);
+ m.comments.mockResolvedValue({comments:[{author:{name:"user@example.org"},content:"updated private@example.org"}]});
+ m.activity.mockResolvedValue({items:[{actor:{name:"user@example.org"}}]});
+ m.call.mockResolvedValueOnce({ok:true,kind:"tool_call",name,argumentsJson:JSON.stringify(name==="recent_activity"?{project:"store"}:{taskTitle:"Login"})})
+ .mockResolvedValueOnce({ok:false,errorCode:"RATE_LIMIT"});
+ const answer=await askAssistant(id,"summary");
+ expect(m.call).toHaveBeenCalledTimes(2);
+ expect(m.call.mock.calls[1][0].tools).toEqual([]);
+ expect(JSON.stringify([answer,m.call.mock.calls[1]])).not.toContain("@example.org");
+ expect(answer).toMatchObject({type:"message",message:expect.stringContaining("updated")});
+ if(name==="recent_activity") expect(m.activity).toHaveBeenCalledWith(id,{projectId:"p",limit:10});
+ else expect(m.comments).toHaveBeenCalledWith(id,"t");
+});
+it("returns a synthesized comment read and drafts a member comment only for a unique task",async()=>{
+ m.team.mockResolvedValue({team:{name:"Team"},membership:{role:"MEMBER"}});
+ const task={id:"t",title:"Login"};
+ m.tasks.mockResolvedValue([task]);
+ m.comments.mockResolvedValue({comments:[{author:{name:"Ali"},content:"Done"}]});
+ m.call.mockResolvedValueOnce({ok:true,kind:"tool_call",name:"task_comments",argumentsJson:'{"taskTitle":"Login"}'}).mockResolvedValueOnce({ok:true,kind:"text",text:"Reviewed"});
+ expect(await askAssistant(id,"summarize")).toEqual({type:"message",message:"Reviewed"});
+ emit("prepare_comment",{taskTitle:"Login",content:"Ready"});
+ expect(await askAssistant(id,"comment")).toEqual({type:"comment",comment:{taskId:"t",taskTitle:"Login",content:"Ready"}});
+ expect(m.tasks.mock.lastCall?.[0].where).toMatchObject(scope);
+ m.tasks.mockResolvedValue([task,task]);expect((await askAssistant(id,"comment")).type).toBe("message");
 });
