@@ -1026,11 +1026,10 @@ Each empty state must include:
 
 ### 20.1 Mode Switching
 
-- Light and dark mode are supported from day one.
-- Mode is stored in user preferences (database field) and falls back to `prefers-color-scheme` system preference if not set.
-- Mode is applied by toggling the `dark` class on `<html>` (Tailwind CSS 4 dark mode via `class` strategy).
-- Mode toggle: rendered in the user menu at the bottom of the sidebar. Options: Light / Dark / System.
-- No Flash of Unstyled Content (FOUC): mode class must be set server-side from the session/cookie before the page hydrates.
+- Offer Light, Dark and System in the expanded sidebar footer and the Appearance card on `/account`. Use a cycle button in the collapsed rail and the public and authentication headers.
+- Store the browser preference under `polaris-theme` in `localStorage`. Missing, invalid or inaccessible storage defaults to System. No user-table migration is required.
+- System follows `prefers-color-scheme` as it changes. Explicit Light and Dark override it. Keep open tabs synchronized via storage events.
+- A synchronous inline script in `<head>` sets the `dark` class and `color-scheme` on `<html>` before paint. Keep the root layout independent of cookies and headers so public routes stay static with `cacheComponents`.
 
 ### 20.2 Color Token Behavior
 
@@ -1144,20 +1143,17 @@ Apply `inter.variable` and `jetbrainsMono.variable` to `<html>` in the root layo
 
 ### 21.7 Dark Mode Class Strategy
 
-In `globals.css`:
+Configure Tailwind CSS 4 in `globals.css` so utilities, tokens and native controls follow the same class.
+
 ```css
 @import "tailwindcss";
-/* Tailwind 4: dark mode via class on <html> */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root { color-scheme: light; }
+.dark { color-scheme: dark; }
 ```
 
-In Tailwind config equivalent (via CSS `@theme`), no explicit `darkMode: 'class'` config key — Tailwind CSS 4 applies dark variants when the `.dark` class is present on `<html>` by default.
-
-The root layout must set the `dark` class server-side from the user's stored theme preference:
-
-```typescript
-// src/app/layout.tsx
-<html lang="en" className={cn(inter.variable, jetbrainsMono.variable, theme === "dark" && "dark")}>
-```
+Keep dark tokens under `.dark`. Only the initialization script and theme store evaluate the system preference. Set `suppressHydrationWarning` on the root `<html>` because the script updates its attributes before hydration.
 
 ### 21.8 Accessibility Implementation
 

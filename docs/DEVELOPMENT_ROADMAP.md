@@ -95,6 +95,10 @@ Ship the team-scoped assistant, including live Prisma queries, role checks, bili
 
 Extend the workspace assistant with role-gated project and task edits, assignment filters, confirmed comments and bounded activity and thread summaries. Keep destructive actions in the existing dialogs.
 
+### Milestone 5.3: User-Selectable Dark Mode & Theme Persistence (Active / Approved Extension)
+
+Offer Light, Dark and System across public, authentication, account and workspace views. Persist the choice in browser storage, synchronize tabs and apply the theme before paint. Preserve static public routes and verify WCAG 2.1 AA in both color schemes.
+
 ## 7. Open Questions & Pending Decisions
 
 > [!WARNING]
