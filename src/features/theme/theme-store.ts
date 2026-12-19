@@ -39,8 +39,13 @@ function onSystemChange() {
 
 function onStorage(event: StorageEvent) {
   if (event.key !== THEME_STORAGE_KEY && event.key !== null) return;
-  if (event.storageArea && event.storageArea !== window.localStorage) return;
-  apply(parseThemeMode(event.newValue));
+  try {
+    if (event.storageArea && event.storageArea !== window.localStorage) return;
+    // Another tab's queued event can predate a local selection. Read the latest value.
+    apply(parseThemeMode(window.localStorage.getItem(THEME_STORAGE_KEY)));
+  } catch {
+    // Access may have been revoked since subscription. Keep this tab's choice.
+  }
 }
 
 function subscribe(notify: () => void) {
