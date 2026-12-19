@@ -116,6 +116,8 @@ The system defines three team-scoped roles. A user's permissions are evaluated s
 
 ## 9. Non-Functional Requirements
 
+- **NFR-I18N-01** — Support English (LTR) and Arabic (RTL) across the website. Remember the language on this browser independently of the theme. Localize interface text, accessible names and feedback while preserving user content and data formats.
+
 - **NFR-SEC-01 (Tenant Boundary Verification)**: Every Server Action and Route Handler must independently verify that the caller is an active member of the requested `teamId` before executing database queries.
 - **NFR-SEC-02 (Input Validation)**: All input payloads must be parsed and sanitized with strict runtime schemas using **Zod** *(Approved Planned — to be installed during Phase 1)*.
 - **NFR-PERF-01 (Response Times)**: Server-side rendered views and server action mutations must complete within 200ms under standard database latency.

@@ -954,6 +954,10 @@ focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[--color-acce
 - Tables: use `<th scope="col">` / `<th scope="row">` for proper header association.
 - Lists: use `<ul>` / `<ol>` for navigation lists and menu items (not `<div>` stacks).
 
+### 18.6.1 English and Arabic
+
+Use logical start and end positions. Mirror directional controls, align text to the reading direction and keep Arabic letter spacing natural. Isolate mixed-direction content and keep email, URL and code input left-to-right. The language control shows the destination language in its own script. Localize accessible names along with visible labels.
+
 ### 18.7 Reduced Motion
 
 Respect the `prefers-reduced-motion` media query:
