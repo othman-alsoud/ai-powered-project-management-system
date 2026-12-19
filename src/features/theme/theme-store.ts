@@ -86,3 +86,9 @@ export function useTheme() {
   const state = useSyncExternalStore(subscribe, () => snapshot, () => serverSnapshot);
   return { ...state, setTheme, cycleTheme };
 }
+
+// Keep system and cross-tab changes live even on routes without a visible control.
+export function ThemeSync() {
+  useTheme();
+  return null;
+}
