@@ -82,6 +82,8 @@ describe("AccountPage (Server Component) & DeleteAccount UI", () => {
     expect(requireAuthPage).toHaveBeenCalledWith("/sign-in");
     expect(getAccountDeletionEligibility).toHaveBeenCalledWith("user-123");
     expect(html).toContain("Account Settings");
+    expect(html).toMatch(/<h2[^>]*>Appearance<\/h2>/);
+    expect(html).toContain('aria-label="Theme preference"');
     expect(html).toContain('id="main-content"');
     expect(html).toMatch(/<h2[^>]*>Profile Summary<\/h2>/);
     expect(html).toMatch(/<h2[^>]*>Danger Zone<\/h2>/);

@@ -255,6 +255,7 @@ describe("WorkspaceSidebar UI Component", () => {
     expect(html).toContain('href="/teams/team-123/activity"');
     expect(html).toContain("Activity");
     expect(html).toContain("Notifications, 0 unread");
+    expect(html).toContain('aria-label="Theme preference"');
   });
 
   it("renders NotificationBell badge with 9+ cap across desktop footer and mobile header when unread count >= 10", () => {

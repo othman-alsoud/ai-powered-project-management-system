@@ -1,5 +1,6 @@
 "use client";
 
+import { ThemeCycleButton, ThemeSegmentedControl } from "@/features/theme/components/theme-toggle";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -218,6 +219,12 @@ export function WorkspaceSidebar({
             />
           </button>
         </div>
+
+        {isCollapsed ? (
+          <ThemeCycleButton className="self-center" />
+        ) : (
+          <ThemeSegmentedControl />
+        )}
 
         {/* User Card */}
         <div

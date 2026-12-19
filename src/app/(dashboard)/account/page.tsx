@@ -1,3 +1,4 @@
+import { ThemeSegmentedControl } from "@/features/theme/components/theme-toggle";
 import Link from "next/link";
 import { ArrowLeft, Mail, ShieldCheck, User as UserIcon } from "lucide-react";
 import { requireAuthPage } from "@/features/auth/server";
@@ -57,7 +58,7 @@ export default async function AccountPage() {
             Account Settings
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400">
-            Review your account identity and manage permanent account deletion.
+            Review your profile, choose a theme, or manage account deletion.
           </p>
         </div>
 
@@ -115,6 +116,18 @@ export default async function AccountPage() {
                 </div>
               </div>
             </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle as="h2">Appearance</CardTitle>
+            <CardDescription>
+              Choose a theme for this browser. System follows your device settings.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ThemeSegmentedControl className="max-w-sm" />
           </CardContent>
         </Card>
 

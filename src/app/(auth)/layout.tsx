@@ -1,3 +1,4 @@
+import { ThemeCycleButton } from "@/features/theme/components/theme-toggle";
 import type { Metadata } from "next";
 import { Logo } from "@/components/brand/logo";
 import { ShieldCheck } from "lucide-react";
@@ -29,9 +30,12 @@ export default function AuthLayout({
       {/* Top Header */}
       <header className="relative z-10 flex h-16 w-full items-center justify-between border-b border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 px-4 sm:px-8 backdrop-blur-md">
         <Logo size="md" />
-        <div className="flex items-center gap-2 rounded-full border border-teal-200/60 dark:border-teal-800/60 bg-teal-50/60 dark:bg-teal-950/40 px-3 py-1 text-xs text-teal-700 dark:text-teal-300 shadow-2xs">
-          <ShieldCheck className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
-          <span className="font-medium">256-bit TLS Encrypted</span>
+        <div className="flex items-center gap-3">
+          <div className="hidden sm:flex items-center gap-2 rounded-full border border-teal-200/60 dark:border-teal-800/60 bg-teal-50/60 dark:bg-teal-950/40 px-3 py-1 text-xs text-teal-700 dark:text-teal-300 shadow-2xs">
+            <ShieldCheck className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
+            <span className="font-medium">256-bit TLS Encrypted</span>
+          </div>
+          <ThemeCycleButton />
         </div>
       </header>
 

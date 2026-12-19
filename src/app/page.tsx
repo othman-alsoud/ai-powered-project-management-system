@@ -1,3 +1,4 @@
+import { ThemeCycleButton } from "@/features/theme/components/theme-toggle";
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { Badge } from "@/components/ui/badge";
@@ -47,19 +48,20 @@ export default function Home() {
             </nav>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-3">
+            <ThemeCycleButton />
             <Link
               href="/sign-in"
-              className="inline-flex min-h-[44px] md:min-h-9 items-center justify-center rounded-lg px-3.5 text-sm font-medium text-slate-700 dark:text-slate-200 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400"
+              className="inline-flex min-h-[44px] md:min-h-9 items-center justify-center rounded-lg px-2 sm:px-3.5 text-sm font-medium text-slate-700 dark:text-slate-200 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400"
             >
               Sign In
             </Link>
             <Link
               href="/sign-up"
-              className="inline-flex min-h-[44px] md:min-h-9 items-center justify-center gap-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 active:bg-teal-900 px-4 text-sm font-medium text-white shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 focus-visible:ring-offset-2 transition-all duration-150"
+              className="inline-flex min-h-[44px] md:min-h-9 items-center justify-center gap-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 active:bg-teal-900 px-2.5 sm:px-4 text-sm font-medium text-white shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 focus-visible:ring-offset-2 transition-all duration-150"
             >
               <span>Start Free</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowRight className="hidden h-4 w-4 sm:block" aria-hidden="true" />
             </Link>
           </div>
         </div>
