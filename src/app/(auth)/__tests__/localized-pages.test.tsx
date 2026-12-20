@@ -27,7 +27,7 @@ describe("Arabic public pages", () => {
     expect(home).not.toContain("Core Platform Team");
     for (const page of [home, arabic(<AuthLayout>Form</AuthLayout>)]) {
       const header = page.split("</header>")[0];
-      expect(header).toContain('aria-label="التبديل إلى الإنجليزية"');
+      expect(header).toContain('aria-label="English — التبديل إلى الإنجليزية"');
       expect(header).toMatch(/aria-label="[^"]*النظام[^"]*فاتح[^"]*"/);
     }
   });

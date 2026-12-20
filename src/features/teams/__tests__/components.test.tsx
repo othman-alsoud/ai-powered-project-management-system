@@ -93,7 +93,7 @@ describe("Arabic workspace controls", () => {
     expect(html).toContain("الإشعارات");
     expect(html).toContain("فتح قائمة مساحة العمل");
     expect(html).toContain('href="/teams/team-123/activity"');
-    expect(html.match(/aria-label="التبديل إلى الإنجليزية"/g)?.length).toBeGreaterThanOrEqual(2);
+    expect(html.match(/aria-label="English — التبديل إلى الإنجليزية"/g)?.length).toBeGreaterThanOrEqual(2);
   });
 
   it("localizes membership dialogs and controls while preserving names, email and role values", () => {

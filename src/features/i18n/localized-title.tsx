@@ -23,8 +23,13 @@ export function LocalizedTitle() {
   const { t } = useLanguage();
   useEffect(() => {
     const section = path.split("/")[3];
-    const title = titles[path] ?? titles[section];
-    if (path === "/") {
+    const title = titles[path] ?? (path.startsWith("/teams/") && Object.hasOwn(titles, section)
+      ? titles[section]
+      : undefined);
+    const missing = document.getElementById("not-found-heading");
+    if (missing) {
+      document.title = `${missing.textContent} | Polaris`;
+    } else if (path === "/") {
       document.title = t(
         "Polaris — Precision AI Project Management",
         "بولاريس — إدارة المشاريع بالذكاء الاصطناعي",

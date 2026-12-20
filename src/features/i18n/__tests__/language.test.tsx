@@ -41,7 +41,7 @@ it("provides a safe default and a keyboard-accessible switch showing the other l
   expect(html).toContain("العربية");
   expect(html).toContain('type="button"');
   expect(html).toContain('lang="ar"');
-  expect(html).toContain('aria-label="Switch to Arabic"');
+  expect(html).toContain('aria-label="العربية — Switch to Arabic"');
 });
 
 it("localizes interface text without changing user content", () => {
@@ -63,7 +63,7 @@ it("localizes interface text without changing user content", () => {
   expect(html).toContain('lang="ar" dir="rtl"');
   expect(html).toContain("المهام<bdi>Tasks</bdi>");
   expect(html).toContain("English");
-  expect(html).toContain('aria-label="التبديل إلى الإنجليزية"');
+  expect(html).toContain('aria-label="English — التبديل إلى الإنجليزية"');
 });
 
 it("localizes fallback progress text on busy buttons", () => {

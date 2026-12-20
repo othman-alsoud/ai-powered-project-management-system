@@ -87,18 +87,19 @@ export function LanguageToggle({
 }) {
   const { t, isArabic } = useLanguage();
   const next = isArabic ? "en" : "ar";
+  const target = t("العربية", "English");
   const label = t("Switch to Arabic", "التبديل إلى الإنجليزية");
   return (
     <button
       type="button"
-      aria-label={label}
+      aria-label={`${target} — ${label}`}
       title={label}
       onClick={() => setLocale(next)}
       className={`inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 motion-reduce:transition-none md:min-h-9 md:min-w-9 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:focus-visible:ring-teal-400 dark:focus-visible:ring-offset-slate-900 ${className}`}
     >
       <Languages className="size-4" aria-hidden="true" />
       <span lang={next} dir={isArabic ? "ltr" : "rtl"} className={compact ? "sr-only" : undefined}>
-        {t("العربية", "English")}
+        {target}
       </span>
     </button>
   );

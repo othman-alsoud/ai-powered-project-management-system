@@ -70,7 +70,7 @@ describe("AccountPage (Server Component) & DeleteAccount UI", () => {
     });
     const html = renderToString(<LanguageProvider locale="ar">{await AccountPage()}</LanguageProvider>);
     expect(html).toContain("إعدادات الحساب");
-    expect(html).toContain('aria-label="التبديل إلى الإنجليزية"');
+    expect(html).toContain('aria-label="English — التبديل إلى الإنجليزية"');
     expect(html).toContain('aria-label="تفضيلات المظهر"');
     expect(html).toContain("البريد الإلكتروني وكلمة المرور");
     expect(html).toContain("أضف عضوًا آخر");
