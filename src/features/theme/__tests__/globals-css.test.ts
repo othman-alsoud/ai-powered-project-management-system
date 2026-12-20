@@ -16,7 +16,7 @@ it("keeps explicit light tokens on a dark OS", () => {
 
 it("initializes the theme in the head without request-specific data", () => {
   expect(layout).toMatch(/<html\s+[^>]*suppressHydrationWarning/);
-  expect(layout).toMatch(/<head>\s*<script id="theme-init" dangerouslySetInnerHTML=\{\{\s*__html: THEME_INIT_SCRIPT\s*\}\}\s*\/>\s*<\/head>/);
+  expect(layout).toMatch(/<head>\s*<script id="theme-init" dangerouslySetInnerHTML=\{\{\s*__html: THEME_INIT_SCRIPT\s*\}\}\s*\/>\s*<script id="language-init" dangerouslySetInnerHTML=\{\{\s*__html: LANGUAGE_INIT_SCRIPT\s*\}\}\s*\/>\s*<\/head>/);
   expect(layout).not.toMatch(/\b(?:cookies|headers)\s*\(/);
   expect(layout).toContain("<ThemeSync");
 });

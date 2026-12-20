@@ -177,3 +177,12 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* Preserve joined Arabic letters even in labels styled with tracking utilities. */
+:lang(ar) {
+  letter-spacing: normal;
+}
+
+html[dir="rtl"] :is(input[type="email"], input[type="url"], input[type="tel"], input[type="password"]) {
+  direction: ltr;
+}
