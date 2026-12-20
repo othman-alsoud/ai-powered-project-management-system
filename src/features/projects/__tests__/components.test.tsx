@@ -69,7 +69,7 @@ const mockProjects: ProjectSummary[] = [
     createdAt: new Date("2026-11-18T00:00:00.000Z"),
     updatedAt: new Date("2026-11-19T00:00:00.000Z"),
     taskCount: 0,
-    createdBy: { id: "user-deleted", name: "Deleted User", image: null },
+    createdBy: { id: "user-deleted", name: "Deleted User", isDeleted: true, image: null },
     updatedBy: null,
   },
 ];
@@ -95,6 +95,8 @@ describe("Project UI Components", () => {
       </LanguageProvider>,
     );
 
+    expect(html).toContain("مستخدم محذوف");
+    expect(html).not.toContain("Deleted User");
     expect(html).toContain("مشروع جديد");
     expect(html).toContain('aria-label="ترتيب المشاريع حسب"');
     expect(html).toContain("اسم المشروع");

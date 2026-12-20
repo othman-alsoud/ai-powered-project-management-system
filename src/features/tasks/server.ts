@@ -48,10 +48,12 @@ export interface TaskSummary {
   createdBy: {
     id: string;
     name: string | null;
+    isDeleted?: boolean;
   };
   updatedBy: {
     id: string;
     name: string | null;
+    isDeleted?: boolean;
   } | null;
 }
 
@@ -105,12 +107,14 @@ const taskSummarySelect = {
     select: {
       id: true,
       name: true,
+      deletedAt: true,
     },
   },
   updatedBy: {
     select: {
       id: true,
       name: true,
+      deletedAt: true,
     },
   },
 } as const;
@@ -141,12 +145,20 @@ type RawTaskRow = {
   createdBy: {
     id: string;
     name: string | null;
+    deletedAt: Date | null;
   };
   updatedBy: {
     id: string;
     name: string | null;
+    deletedAt: Date | null;
   } | null;
 };
+
+function taskAuthor(author: RawTaskRow["createdBy"]): TaskSummary["createdBy"] {
+  return author.deletedAt
+    ? { id: author.id, name: "Deleted User", isDeleted: true }
+    : { id: author.id, name: author.name };
+}
 
 function mapTaskSummary(row: RawTaskRow): TaskSummary {
   const assigneeUser = row.assignee?.user ?? null;
@@ -175,8 +187,8 @@ function mapTaskSummary(row: RawTaskRow): TaskSummary {
     updatedAt: row.updatedAt,
     project: row.project,
     assignee: activeAssignee,
-    createdBy: row.createdBy,
-    updatedBy: row.updatedBy,
+    createdBy: taskAuthor(row.createdBy),
+    updatedBy: row.updatedBy ? taskAuthor(row.updatedBy) : null,
   };
 }
 

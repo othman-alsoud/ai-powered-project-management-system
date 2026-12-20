@@ -1,6 +1,7 @@
 "use client";
 
 import { useLanguage } from "@/features/i18n/language";
+import { AuthorName } from "@/features/i18n/author-name";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -398,7 +399,7 @@ export function ProjectsManager({
                         {formatTimeline(project.startDate, project.endDate, locale)}
                       </td>
                       <td className="px-5 py-3.5 whitespace-nowrap text-xs text-slate-600 dark:text-slate-300">
-                        <bdi>{project.createdBy.name}</bdi>
+                        <AuthorName author={project.createdBy} />
                       </td>
                       {canManage && (
                         <td className="px-5 py-3.5 whitespace-nowrap text-end">
@@ -456,7 +457,7 @@ export function ProjectsManager({
                   <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:text-slate-300 tabular-nums">
                     {t(`${project.taskCount} ${project.taskCount === 1 ? "task" : "tasks"}`, `المهام: ${project.taskCount}`)}
                   </span>
-                  <span>{t("By", "بواسطة")} <bdi>{project.createdBy.name}</bdi></span>
+                  <span>{t("By", "بواسطة")} <AuthorName author={project.createdBy} /></span>
                 </div>
 
                 {canManage && (

@@ -1,6 +1,7 @@
 "use client";
 
 import { useLanguage } from "@/features/i18n/language";
+import { AuthorName } from "@/features/i18n/author-name";
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { CheckCircle2, Pencil, Trash2, User as UserIcon, FolderKanban, X } from "lucide-react";
@@ -204,11 +205,11 @@ function TaskDetailDialogBody({
               {t("Created / Updated", "الإنشاء والتحديث")}
             </p>
             <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-              {t("Created by", "أنشأها")} <bdi>{task.createdBy.name ?? t("Unknown", "مستخدم غير معروف")}</bdi> {t("on", "في")}{" "}
+              {t("Created by", "أنشأها")} <AuthorName author={task.createdBy} /> {t("on", "في")}{" "}
               {formatUtcDateLabel(task.createdAt, locale) ?? "—"}
             </p>
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              {t("Updated by", "آخر تعديل بواسطة")} <bdi>{task.updatedBy?.name ?? t("Unknown", "مستخدم غير معروف")}</bdi> {t("on", "في")}{" "}
+              {t("Updated by", "آخر تعديل بواسطة")} <AuthorName author={task.updatedBy} /> {t("on", "في")}{" "}
               {formatUtcDateLabel(task.updatedAt, locale) ?? "—"}
             </p>
           </div>

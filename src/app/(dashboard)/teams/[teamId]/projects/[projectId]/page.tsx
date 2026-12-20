@@ -17,6 +17,7 @@ import {
 import { requireTeamMember } from "@/features/teams/server";
 import { getProjectById } from "@/features/projects/server";
 import { T } from "@/features/i18n/language";
+import { AuthorName } from "@/features/i18n/author-name";
 import { ProjectDate, ProjectSections } from "@/features/projects/components/project-detail-metadata";
 import { ProjectStatusBadge } from "@/features/projects/components/project-status-badge";
 import { ProjectDetailActions } from "@/features/projects/components/project-detail-actions";
@@ -161,7 +162,7 @@ export default async function ProjectDetailPage(props: ProjectDetailPageProps) {
                   <T en="Created By" ar="أنشأه" />
                 </p>
                 <p className="mt-1 truncate text-sm font-medium text-slate-900 dark:text-slate-100">
-                  <bdi>{project.createdBy.name}</bdi>
+                  <AuthorName author={project.createdBy} />
                 </p>
                 {project.createdAt && (
                   <p className="text-[11px] text-slate-400"><ProjectDate date={project.createdAt} /></p>
@@ -182,7 +183,7 @@ export default async function ProjectDetailPage(props: ProjectDetailPageProps) {
                 </p>
                 {project.updatedBy && project.updatedAt && (
                   <p className="truncate text-[11px] text-slate-400">
-                    <T en="Updated by" ar="آخر تعديل بواسطة" /> <bdi>{project.updatedBy.name}</bdi>
+                    <T en="Updated by" ar="آخر تعديل بواسطة" /> <AuthorName author={project.updatedBy} />
                   </p>
                 )}
               </div>

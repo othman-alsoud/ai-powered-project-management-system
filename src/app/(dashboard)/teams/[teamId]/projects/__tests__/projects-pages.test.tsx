@@ -107,7 +107,7 @@ const mockProject = {
   createdAt: new Date("2026-11-20T00:00:00.000Z"),
   updatedAt: new Date("2026-11-22T00:00:00.000Z"),
   taskCount: 2,
-  createdBy: { id: "user-1", name: "Deleted User", image: null },
+  createdBy: { id: "user-1", name: "Deleted User", image: null, isDeleted: true },
   updatedBy: { id: "user-2", name: "Bob Manager", image: null },
 };
 
@@ -212,6 +212,8 @@ describe("Project Pages (Server Components)", () => {
 
       const arabic = renderToString(<LanguageProvider locale="ar">{jsx}</LanguageProvider>);
       expect(arabic).toContain('aria-label="أقسام المشروع"');
+      expect(arabic).toContain("مستخدم محذوف");
+      expect(arabic).toContain("Bob Manager");
       expect(arabic).toContain("العودة إلى المشاريع");
       expect(arabic).toContain("نوفمبر");
       expect(arabic).toContain("Milestone 2.1 Rollout");

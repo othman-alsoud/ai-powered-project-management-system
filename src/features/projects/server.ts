@@ -11,6 +11,7 @@ const projectIdSchema = z.string().uuid();
 export type { ProjectStatus };
 
 export type ProjectAuthorSummary = {
+  isDeleted?: boolean;
   id: string;
   name: string;
   image: string | null;
@@ -43,6 +44,7 @@ function formatProjectAuthor(user: {
     return {
       id: user.id,
       name: "Deleted User",
+      isDeleted: true,
       image: null,
     };
   }

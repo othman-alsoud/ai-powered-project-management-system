@@ -88,7 +88,7 @@ describe("Project Server Queries", () => {
           updatedAt,
           taskCount: 4,
           createdBy: { id: "user-1", name: "Alice Owner", image: null },
-          updatedBy: { id: "user-2", name: "Deleted User", image: null },
+          updatedBy: { id: "user-2", name: "Deleted User", image: null, isDeleted: true },
         },
       ]);
     });
@@ -173,6 +173,7 @@ describe("Project Server Queries", () => {
           },
         },
       });
+      expect(project?.createdBy.isDeleted).toBe(true);
       expect(project?.createdBy.name).toBe("Deleted User");
       expect(project?.taskCount).toBe(0);
     });

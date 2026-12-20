@@ -646,3 +646,21 @@ describe("Task UI Components", () => {
     });
   });
 });
+
+it("translates deleted authors while preserving an active author's literal name", () => {
+  const task = {
+    ...sampleTasks[0]!,
+    createdBy: { id: "inactive", name: "Deleted User", isDeleted: true },
+    updatedBy: { id: "active", name: "Deleted User" },
+  };
+  const html = renderToString(
+    <LanguageProvider locale="ar">
+      <TaskDetailDialog
+        isOpen teamId={TEAM_ID} task={task} currentUserId={USER_MEMBER_ID} currentUserRole="MEMBER"
+        onClose={vi.fn()} onEdit={vi.fn()} onDelete={vi.fn()} onStatusChanged={vi.fn()} onCommentMutated={vi.fn()}
+      />
+    </LanguageProvider>,
+  );
+  expect(html).toContain("<bdi>مستخدم محذوف</bdi>");
+  expect(html).toContain("<bdi>Deleted User</bdi>");
+});
