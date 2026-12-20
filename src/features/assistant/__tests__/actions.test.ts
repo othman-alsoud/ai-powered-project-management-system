@@ -17,7 +17,9 @@ vi.mock("@/features/teams/server", () => ({ getTeamById: m.team }));
 vi.mock("@/features/comments/server", () => ({ queryActiveTaskComments: m.comments }));
 vi.mock("@/features/activity/server", () => ({ queryTeamActivityFeed: m.activity }));
 vi.mock("@/features/activity/formatters", () => ({
-  formatActivityEntry: () => ({ summary: `updated private@example.org /teams/${id}/projects/${id}` }),
+  formatActivityEntry: (_item: unknown, locale: string) => ({
+    summary: locale === "ar" ? "أنشأ مهمة Login" : `updated private@example.org /teams/${id}/projects/${id}`,
+  }),
 }));
 vi.mock("../provider", () => ({ resolveAssistantProvider: m.config, callAssistantProvider: m.call }));
 vi.mock("@/lib/prisma", () => ({
@@ -350,4 +352,22 @@ it("uses the request language for status labels and retains project and task nam
     type: "matches",
     rows: [{ label: "Done · Store · In Progress" }],
   });
+});
+
+it.each(["task_comments", "recent_activity"])("preserves Arabic %s fallback and original user text", async (name) => {
+  m.tasks.mockResolvedValue([{ id: "t", title: "Login" }]);
+  m.comments.mockResolvedValue({
+    comments: [{ author: { name: "Deleted User", id: null }, content: "Keep this text" }],
+  });
+  m.activity.mockResolvedValue({ items: [{ actor: { name: "Deleted User", isDeleted: true } }] });
+  m.call.mockResolvedValueOnce({
+    ok: true, kind: "tool_call", name,
+    argumentsJson: JSON.stringify(name === "recent_activity" ? {} : { taskTitle: "Login" }),
+  }).mockResolvedValueOnce({ ok: false, errorCode: "RATE_LIMIT" });
+  const result = await askAssistant(id, "اعرض آخر التحديثات");
+  expect(result).toEqual({
+    type: "message",
+    message: name === "recent_activity" ? "• مستخدم محذوف أنشأ مهمة Login" : "• مستخدم محذوف: Keep this text",
+  });
+  expect(m.call.mock.calls[1][0].messages[0].content).toContain("مستخدم محذوف");
 });

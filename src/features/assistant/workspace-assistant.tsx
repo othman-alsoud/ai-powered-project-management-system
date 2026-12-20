@@ -596,7 +596,7 @@ export function WorkspaceAssistant({
                     }
                   >
                     <p dir="auto" className="whitespace-pre-wrap break-words">
-                      <span className="sr-only">
+                      <span dir="auto" className="sr-only">
                         {e.role === "user" ? t("user", "أنت") : t("assistant", "المساعد")}:{" "}
                       </span>
                       {e.content}

@@ -23,13 +23,13 @@ const options = {
   members: [{ id: "a", name: "Alice", role: "MEMBER" as const }],
 };
 it("renders Arabic controls and keeps underlying values and user content unchanged", () => {
+  const manager = { role: "MANAGER" as const, options };
   const html = render(
     <LanguageProvider locale="ar">
-      <WorkspaceAssistant teamId="team" name="Alice" role="MANAGER" options={options} />
+      <WorkspaceAssistant teamId="team" name="Alice" {...manager} />
       <ConfirmationCard
         proposal={{ type: "draft", draft }}
-        role="MANAGER"
-        options={options}
+        {...manager}
         busy={false}
         onChange={vi.fn()}
         onConfirm={vi.fn()}

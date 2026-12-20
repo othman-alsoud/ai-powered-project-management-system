@@ -13,10 +13,11 @@ async function run() {
       resolveDir: process.cwd(),
       contents: `
       import {createRoot} from "react-dom/client";
+      import {LanguageProvider,LanguageToggle} from "./src/features/i18n/language";
       import {WorkspaceAssistant} from "./src/features/assistant/workspace-assistant";
       const role=location.search.includes("member")?"MEMBER":"MANAGER";
-      createRoot(document.getElementById("root")).render(<WorkspaceAssistant teamId="team" name="Tester" role={role}
-        options={role==="MEMBER"?null:{projects:[{id:"p",name:"Store"}],members:[{id:"u",name:"Ali",role:"MEMBER"}]}}/>);
+      createRoot(document.getElementById("root")).render(<LanguageProvider><LanguageToggle /><WorkspaceAssistant teamId="team" name="Tester" role={role}
+        options={role==="MEMBER"?null:{projects:[{id:"p",name:"Store"}],members:[{id:"u",name:"Ali",role:"MEMBER"}]}}/></LanguageProvider>);
     `,
     },
     jsx: "automatic",
@@ -227,10 +228,24 @@ async function run() {
       await confirm("Update status", "taskStatus", "team", { taskId: "t", status: "DONE" });
       await request("comment");
       await page.getByLabel("Comment", { exact: true }).fill("Checked");
+      await page.keyboard.press("Escape");
+      await page.getByRole("button", { name: /Switch to Arabic/ }).click();
+      await page.getByRole("button", { name: "فتح مساعد مساحة العمل" }).click();
+      await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+      await expect(page.getByRole("log").locator("p").first()).toHaveCSS("direction", "ltr");
+      await expect(page.getByLabel("التعليق", { exact: true })).toHaveValue("Checked");
+      await expect(page.getByRole("button", { name: "نشر التعليق" })).toBeVisible();
+      const arabic = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+        .analyze();
+      assert.deepEqual(arabic.violations, []);
+      await page.keyboard.press("Escape");
+      await page.getByRole("button", { name: /التبديل إلى الإنجليزية/ }).click();
+      await launcher.click();
       await confirm("Post comment", "comment", "team", { taskId: "t", content: "Checked" });
       await context.close();
     }
-    console.log("PASS keyboard navigation, draft persistence, action contracts, member gating, axe scan");
+    console.log("PASS keyboard navigation, draft persistence, action contracts, member gating, Arabic/English switching, axe scan");
   } finally {
     await browser.close();
   }

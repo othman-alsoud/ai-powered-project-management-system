@@ -290,7 +290,10 @@ export async function askAssistant(
             comment: { taskId: task.id, taskTitle: task.title, content: intent.content },
           };
         const { comments } = await queryActiveTaskComments(teamId, task.id);
-        const rows = comments.slice(-10).map((c) => publicText(`${c.author.name}: ${c.content}`));
+        const rows = comments.slice(-10).map((c) => {
+          const author = c.author.id === null ? say("Deleted User", "مستخدم محذوف") : c.author.name;
+          return publicText(`${author}: ${c.content}`);
+        });
         return await synthesizeWorkspaceRead(config, rows, arabic);
       }
       case "recent_activity": {
@@ -301,9 +304,11 @@ export async function askAssistant(
           limit: 10,
           projectId: projectId ?? undefined,
         });
-        const rows = items.map((item) =>
-          publicText(`${item.actor.name} ${formatActivityEntry(item).summary}`),
-        );
+        const rows = items.map((item) => {
+          const actor = item.actor.isDeleted ? say("Deleted User", "مستخدم محذوف") : item.actor.name;
+          const { summary } = formatActivityEntry(item, arabic ? "ar" : "en");
+          return publicText(`${actor} ${summary}`);
+        });
         return await synthesizeWorkspaceRead(config, rows, arabic);
       }
       case "prepare_task":
