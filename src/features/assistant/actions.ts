@@ -1,5 +1,6 @@
 "use server";
 
+import { translateMessage } from "@/features/i18n/messages";
 import { queryActiveTaskComments } from "@/features/comments/server";
 import { queryTeamActivityFeed } from "@/features/activity/server";
 import { formatActivityEntry } from "@/features/activity/formatters";
@@ -349,7 +350,7 @@ export async function askAssistant(
             ? say("Matching projects", "المشاريع المطابقة")
             : say("No matching projects.", "لا توجد مشاريع مطابقة."),
           rows: records.map((p) => ({
-            label: `${p.name} · ${p.status}`,
+            label: `${p.name} · ${translateMessage(p.status, arabic ? "ar" : "en")}`,
             href: `/teams/${teamId}/projects/${p.id}`,
           })),
         };
@@ -415,7 +416,7 @@ export async function askAssistant(
             ? say("Matching tasks (up to 10)", "المهام المطابقة (حتى 10)")
             : say("No matching tasks.", "لا توجد مهام مطابقة."),
           rows: tasks.map((t) => ({
-            label: `${t.title} · ${t.project.name} · ${TASK_STATUS_LABELS[t.status]}`,
+            label: `${t.title} · ${t.project.name} · ${translateMessage(TASK_STATUS_LABELS[t.status], arabic ? "ar" : "en")}`,
             href: `/teams/${teamId}/tasks?q=${encodeURIComponent(t.title)}`,
           })),
         };

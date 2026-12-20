@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useLanguage } from "@/features/i18n/language";
+import { translateMessage } from "@/features/i18n/messages";
 import { MessagesSquare, Send, X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import type { TeamRole } from "@/generated/prisma/client";
@@ -63,12 +65,16 @@ function canReview(role: TeamRole, proposal: Proposal) {
 }
 
 function TerminalNotice({ status }: { status: string }) {
+  const { t } = useLanguage();
   return status === "COMPLETED" || status === "CANCELLED" ? (
-    <p>Changing to this status may notify team members.</p>
+    <p>
+      {t("Changing to this status may notify team members.", "قد يتلقى أعضاء الفريق إشعاراً بتغيير الحالة.")}
+    </p>
   ) : null;
 }
 
 function ProjectConfirmationForm({ proposal, onChange }: FormProps<"project_draft" | "project_update">) {
+  const { t, message } = useLanguage();
   const { draft } = proposal;
   function edit(fields: Partial<AssistantProjectDraftPayload>) {
     if (proposal.type === "project_update")
@@ -79,7 +85,7 @@ function ProjectConfirmationForm({ proposal, onChange }: FormProps<"project_draf
     <>
       {proposal.type === "project_update" && <p dir="auto">{proposal.draft.currentName}</p>}
       <label>
-        Name
+        {t("Name", "الاسم")}
         <input
           dir="auto"
           className={field}
@@ -90,7 +96,7 @@ function ProjectConfirmationForm({ proposal, onChange }: FormProps<"project_draf
         />
       </label>
       <label>
-        Description
+        {t("Description", "الوصف")}
         <textarea
           dir="auto"
           className={field}
@@ -100,20 +106,22 @@ function ProjectConfirmationForm({ proposal, onChange }: FormProps<"project_draf
         />
       </label>
       <label>
-        Status
+        {t("Status", "الحالة")}
         <select
           className={field}
           value={draft.status}
           onChange={(e) => edit({ status: e.target.value as typeof draft.status })}
         >
           {PROJECT_STATUSES.map((status) => (
-            <option key={status}>{status}</option>
+            <option key={status} value={status}>
+              {message(status)}
+            </option>
           ))}
         </select>
       </label>
       {proposal.type === "project_update" && <TerminalNotice status={draft.status} />}
       <label>
-        Start date
+        {t("Start date", "تاريخ البدء")}
         <input
           className={field}
           type="date"
@@ -122,7 +130,7 @@ function ProjectConfirmationForm({ proposal, onChange }: FormProps<"project_draf
         />
       </label>
       <label>
-        End date
+        {t("End date", "تاريخ الانتهاء")}
         <input
           className={field}
           type="date"
@@ -132,7 +140,7 @@ function ProjectConfirmationForm({ proposal, onChange }: FormProps<"project_draf
         />
       </label>
       {draft.startDate && draft.endDate && draft.endDate < draft.startDate && (
-        <p role="alert">End date cannot be earlier than start date.</p>
+        <p role="alert">{message("End date cannot be earlier than start date.")}</p>
       )}
     </>
   );
@@ -143,6 +151,7 @@ function TaskConfirmationForm({
   options,
   onChange,
 }: FormProps<"draft" | "task_update"> & { options: NonNullable<Options> }) {
+  const { t, message } = useLanguage();
   const { draft } = proposal;
   function edit(fields: Partial<AssistantDraftPayload>) {
     if (proposal.type === "task_update") onChange({ ...proposal, draft: { ...proposal.draft, ...fields } });
@@ -152,7 +161,7 @@ function TaskConfirmationForm({
     <>
       {proposal.type === "task_update" && <p dir="auto">{proposal.draft.currentTitle}</p>}
       <label>
-        Title
+        {t("Title", "العنوان")}
         <input
           dir="auto"
           className={field}
@@ -163,15 +172,15 @@ function TaskConfirmationForm({
         />
       </label>
       <label>
-        Project
+        {t("Project", "المشروع")}
         <select
-          aria-label="Project"
+          aria-label={t("Project", "المشروع")}
           className={field}
           required
           value={draft.projectId}
           onChange={(e) => edit({ projectId: e.target.value })}
         >
-          <option value="">Select project</option>
+          <option value="">{t("Select project", "اختر مشروعاً")}</option>
           {options.projects.map((p) => (
             <option key={p.id} value={p.id}>
               {p.name}
@@ -180,7 +189,7 @@ function TaskConfirmationForm({
         </select>
       </label>
       <label>
-        Description
+        {t("Description", "الوصف")}
         <textarea
           dir="auto"
           className={field}
@@ -191,19 +200,21 @@ function TaskConfirmationForm({
       </label>
       <div className="grid grid-cols-2 gap-2">
         <label>
-          Priority
+          {t("Priority", "الأولوية")}
           <select
             className={field}
             value={draft.priority}
             onChange={(e) => edit({ priority: e.target.value as typeof draft.priority })}
           >
             {TASK_PRIORITY_VALUES.map((p) => (
-              <option key={p}>{p}</option>
+              <option key={p} value={p}>
+                {message(p)}
+              </option>
             ))}
           </select>
         </label>
         <label>
-          Due date
+          {t("Due date", "تاريخ الاستحقاق")}
           <input
             type="date"
             className={field}
@@ -213,16 +224,16 @@ function TaskConfirmationForm({
         </label>
       </div>
       <label>
-        Assignee
+        {t("Assignee", "المسؤول")}
         <select
           className={field}
           value={draft.assignedToId ?? ""}
           onChange={(e) => edit({ assignedToId: e.target.value || null })}
         >
-          <option value="">Unassigned</option>
+          <option value="">{t("Unassigned", "غير مسندة")}</option>
           {options.members.map((m) => (
             <option key={m.id} value={m.id}>
-              {m.name ?? "Unnamed member"} · {m.role}
+              {m.name ?? t("Unnamed member", "عضو بلا اسم")} · {message(m.role)}
             </option>
           ))}
         </select>
@@ -230,7 +241,7 @@ function TaskConfirmationForm({
 
       {proposal.type === "task_update" && (
         <label>
-          Status
+          {t("Status", "الحالة")}
           <select
             className={field}
             value={proposal.draft.status}
@@ -243,7 +254,7 @@ function TaskConfirmationForm({
           >
             {TASK_STATUS_VALUES.map((status) => (
               <option key={status} value={status}>
-                {TASK_STATUS_LABELS[status]}
+                {message(TASK_STATUS_LABELS[status])}
               </option>
             ))}
           </select>
@@ -254,14 +265,15 @@ function TaskConfirmationForm({
 }
 
 function CommentConfirmationForm({ proposal, onChange }: FormProps<"comment">) {
+  const { t } = useLanguage();
   const { comment } = proposal;
   return (
     <>
       <p dir="auto">{comment.taskTitle}</p>
       <label>
-        Comment
+        {t("Comment", "التعليق")}
         <textarea
-          aria-label="Comment"
+          aria-label={t("Comment", "التعليق")}
           className={field}
           dir="auto"
           required
@@ -274,6 +286,16 @@ function CommentConfirmationForm({ proposal, onChange }: FormProps<"comment">) {
     </>
   );
 }
+
+const arabicButtons = {
+  draft: "إنشاء مهمة",
+  task_update: "حفظ المهمة",
+  status: "تحديث الحالة",
+  project_draft: "إنشاء مشروع",
+  project_update: "حفظ المشروع",
+  project_status: "تحديث حالة المشروع",
+  comment: "نشر التعليق",
+} as const;
 
 const labels = {
   draft: ["Create task", "Task created.", "تم إنشاء المهمة."],
@@ -294,6 +316,7 @@ export function ConfirmationCard({
   onConfirm,
   onCancel,
 }: CardProps) {
+  const { t, message } = useLanguage();
   if (!canReview(role, proposal)) return null;
   let fields;
   let valid = true;
@@ -318,7 +341,7 @@ export function ConfirmationCard({
     case "status":
       fields = (
         <p dir="auto">
-          {proposal.title} → {TASK_STATUS_LABELS[proposal.status]}
+          {proposal.title} → {message(TASK_STATUS_LABELS[proposal.status])}
         </p>
       );
       break;
@@ -326,7 +349,7 @@ export function ConfirmationCard({
       fields = (
         <>
           <p dir="auto">
-            {proposal.name} → {proposal.status}
+            {proposal.name} → {message(proposal.status)}
           </p>
           <TerminalNotice status={proposal.status} />
         </>
@@ -345,10 +368,10 @@ export function ConfirmationCard({
         {fields}
         <div className="flex flex-wrap gap-2">
           <button type="submit" className={primary} disabled={!valid}>
-            {labels[proposal.type][0]}
+            {t(labels[proposal.type][0], arabicButtons[proposal.type])}
           </button>
           <button type="button" onClick={onCancel} className={secondary}>
-            Cancel
+            {t("Cancel", "إلغاء")}
           </button>
         </div>
       </fieldset>
@@ -418,6 +441,7 @@ export function WorkspaceAssistant({
   role: TeamRole;
   options: Options;
 }) {
+  const { isArabic, t, message } = useLanguage();
   const [open, setOpen] = useState(false);
   const [entries, setEntries] = useState<Entry[]>([]);
   const [input, setInput] = useState("");
@@ -463,12 +487,10 @@ export function WorkspaceAssistant({
     setProposal(null);
     const ar = /\p{Script=Arabic}/u.test(text);
     setArabic(ar);
-    const history = entries
-      .slice(-16)
-      .map(({ role, content, rows }) => ({
-        role,
-        content: [content, ...(rows ?? []).map((r) => r.label)].join("\n").slice(0, 1600),
-      }));
+    const history = entries.slice(-16).map(({ role, content, rows }) => ({
+      role,
+      content: [content, ...(rows ?? []).map((r) => r.label)].join("\n").slice(0, 1600),
+    }));
     setEntries((old) => [...old, { role: "user", content: text }]);
     try {
       const answer = await askAssistant(teamId, text, history);
@@ -499,7 +521,7 @@ export function WorkspaceAssistant({
       if (result.success) {
         setProposal(null);
         reply(labels[value.type][arabic ? 2 : 1]);
-      } else reply(result.error);
+      } else reply(translateMessage(result.error, arabic ? "ar" : "en"));
     } catch {
       setProposal(null);
       reply(arabic ? "تحقق من مساحة العمل قبل إعادة المحاولة." : "Check the workspace before retrying.");
@@ -515,10 +537,10 @@ export function WorkspaceAssistant({
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={open ? dialogId : undefined}
-        aria-label="Open workspace assistant"
+        aria-label={t("Open workspace assistant", "فتح مساعد مساحة العمل")}
         onClick={() => setOpen(true)}
         className={
-          primary + " fixed bottom-6 left-4 z-40 grid place-items-center shadow-md md:left-auto md:right-6"
+          primary + " fixed bottom-6 start-4 z-40 grid place-items-center shadow-md md:start-auto md:end-6"
         }
       >
         <MessagesSquare aria-hidden="true" size={20} />
@@ -531,43 +553,52 @@ export function WorkspaceAssistant({
             tabIndex={-1}
             role="dialog"
             aria-modal="true"
-            aria-label="Workspace assistant"
-            className="absolute bottom-4 left-4 flex h-[min(36rem,calc(100dvh-2rem))] w-[min(26rem,calc(100vw-2rem))] flex-col rounded-lg border border-slate-300 bg-white shadow-md md:left-auto md:right-6 dark:border-slate-700 dark:bg-slate-900"
+            aria-label={t("Workspace assistant", "مساعد مساحة العمل")}
+            className="absolute bottom-4 start-4 flex h-[min(36rem,calc(100dvh-2rem))] w-[min(26rem,calc(100vw-2rem))] flex-col rounded-lg border border-slate-300 bg-white shadow-md md:start-auto md:end-6 dark:border-slate-700 dark:bg-slate-900"
           >
             <header className="flex items-center gap-3 border-b border-slate-200 p-3 dark:border-slate-700">
               <MessagesSquare className="text-teal-700 dark:text-teal-400" aria-hidden="true" />
               <div className="min-w-0 flex-1">
-                <h2 className="font-semibold">Workspace assistant</h2>
+                <h2 className="font-semibold">{t("Workspace assistant", "مساعد مساحة العمل")}</h2>
                 <p className="truncate text-xs">
-                  {name} · {role.toLowerCase()}
+                  <bdi>{name}</bdi> · {isArabic ? message(role) : role.toLowerCase()}
                 </p>
               </div>
-              <button aria-label="Close chat" className={secondary} onClick={() => setOpen(false)}>
+              <button
+                aria-label={t("Close chat", "إغلاق المحادثة")}
+                className={secondary}
+                onClick={() => setOpen(false)}
+              >
                 <X size={16} />
               </button>
             </header>
             <div ref={transcript} className="min-h-0 flex-1 space-y-3 overflow-auto p-3 text-sm">
               {!entries.length && (
                 <div className="flex flex-wrap gap-2">
-                  {["Show my assigned tasks", "Show overdue tasks"].map((t) => (
-                    <button key={t} className={secondary} onClick={() => send(t)}>
-                      {t}
+                  {[
+                    t("Show my assigned tasks", "اعرض المهام المسندة إليّ"),
+                    t("Show overdue tasks", "اعرض المهام المتأخرة"),
+                  ].map((prompt) => (
+                    <button key={prompt} className={secondary} onClick={() => send(prompt)}>
+                      {prompt}
                     </button>
                   ))}
                 </div>
               )}
-              <div role="log" aria-label="Conversation" className="space-y-2">
+              <div role="log" aria-label={t("Conversation", "المحادثة")} className="space-y-2">
                 {entries.map((e, i) => (
                   <div
                     key={i}
                     className={
                       e.role === "user"
-                        ? "ml-auto w-fit max-w-[90%] rounded-lg bg-teal-700 px-3 py-2 text-white"
+                        ? "ms-auto w-fit max-w-[90%] rounded-lg bg-teal-700 px-3 py-2 text-white"
                         : "w-fit rounded-lg bg-slate-100 px-3 py-2 dark:bg-slate-800"
                     }
                   >
                     <p dir="auto" className="whitespace-pre-wrap break-words">
-                      <span className="sr-only">{e.role}: </span>
+                      <span className="sr-only">
+                        {e.role === "user" ? t("user", "أنت") : t("assistant", "المساعد")}:{" "}
+                      </span>
                       {e.content}
                     </p>
                     {e.rows?.map((r, j) => (
@@ -597,7 +628,7 @@ export function WorkspaceAssistant({
                   }}
                 />
               )}
-              {busy && <p role="status">{arabic ? "جارٍ المعالجة…" : "Working…"}</p>}
+              {busy && <p role="status">{t("Working…", "جارٍ المعالجة…")}</p>}
             </div>
             <form
               className="flex gap-2 border-t border-slate-200 p-3 dark:border-slate-700"
@@ -608,16 +639,20 @@ export function WorkspaceAssistant({
             >
               <input
                 ref={composer}
-                aria-label="Message"
+                aria-label={t("Message", "الرسالة")}
                 className={field + " min-w-0 flex-1"}
                 dir="auto"
                 maxLength={1200}
                 value={input}
-                placeholder="Message the assistant…"
+                placeholder={t("Message the assistant…", "اكتب رسالة للمساعد…")}
                 onChange={(e) => setInput(e.target.value)}
               />
-              <button aria-label="Send message" className={primary} disabled={busy || !input.trim()}>
-                <Send size={16} />
+              <button
+                aria-label={t("Send message", "إرسال الرسالة")}
+                className={primary}
+                disabled={busy || !input.trim()}
+              >
+                <Send size={16} className="rtl:-scale-x-100" aria-hidden="true" />
               </button>
             </form>
           </div>

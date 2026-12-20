@@ -1,3 +1,4 @@
+import { LanguageProvider } from "@/features/i18n/language";
 import { createElement } from "react";
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup as render } from "react-dom/server";
@@ -21,6 +22,37 @@ const options = {
   projects: [{ id: "p", name: "Web", status: "ACTIVE" as const }],
   members: [{ id: "a", name: "Alice", role: "MEMBER" as const }],
 };
+it("renders Arabic controls and keeps underlying values and user content unchanged", () => {
+  const html = render(
+    <LanguageProvider locale="ar">
+      <WorkspaceAssistant teamId="team" name="Alice" role="MANAGER" options={options} />
+      <ConfirmationCard
+        proposal={{ type: "draft", draft }}
+        role="MANAGER"
+        options={options}
+        busy={false}
+        onChange={vi.fn()}
+        onConfirm={vi.fn()}
+        onCancel={vi.fn()}
+      />
+    </LanguageProvider>,
+  );
+  for (const label of [
+    "فتح مساعد مساحة العمل",
+    "العنوان",
+    "المشروع",
+    "الأولوية",
+    "تاريخ الاستحقاق",
+    "إنشاء مهمة",
+    "إلغاء",
+  ])
+    expect(html).toContain(label);
+  expect(html).toContain('value="HIGH" selected="">عالية');
+  expect(html).toContain('value="Review"');
+  expect(html).toContain("Alice");
+  expect(html).toContain("المراجعة");
+});
+
 it("starts with a closed, accessible launcher", () => {
   const html = render(
     createElement(WorkspaceAssistant, { teamId: "team", name: "Alice", role: "MEMBER", options: null }),

@@ -162,7 +162,12 @@ it.each(["task_comments", "recent_activity"])(
   async (name) => {
     m.tasks.mockResolvedValue([{ id: "t", title: "Login" }]);
     m.comments.mockResolvedValue({
-      comments: [{ author: { name: "user@example.org" }, content: `updated private@example.org /teams/${id}/projects/${id}` }],
+      comments: [
+        {
+          author: { name: "user@example.org" },
+          content: `updated private@example.org /teams/${id}/projects/${id}`,
+        },
+      ],
     });
     m.activity.mockResolvedValue({ items: [{ actor: { name: "user@example.org" } }] });
     m.call
@@ -326,4 +331,23 @@ it("preserves omitted task fields, moves, reassigns and explicitly clears assign
   m.tasks.mockResolvedValue([task, task]);
   emit("prepare_task_update", { taskTitle: "Login", title: "New" });
   expect((await askAssistant(id, "edit")).type).toBe("message");
+});
+
+it("uses the request language for status labels and retains project and task names", async () => {
+  m.projects.mockResolvedValue([{ ...project, status: "ACTIVE" }]);
+  emit("project_status", { name: "Store" });
+  expect(await askAssistant(id, "ما حالة مشروع Store؟")).toMatchObject({
+    type: "matches",
+    rows: [{ label: "Store · نشط" }],
+  });
+  m.tasks.mockResolvedValue([{ title: "Done", status: "IN_PROGRESS", project }]);
+  emit("list_tasks", {});
+  expect(await askAssistant(id, "اعرض المهام")).toMatchObject({
+    type: "matches",
+    rows: [{ label: "Done · Store · قيد التنفيذ" }],
+  });
+  expect(await askAssistant(id, "List tasks")).toMatchObject({
+    type: "matches",
+    rows: [{ label: "Done · Store · In Progress" }],
+  });
 });
