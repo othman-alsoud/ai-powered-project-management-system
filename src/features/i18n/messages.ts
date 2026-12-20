@@ -194,6 +194,15 @@ const arabic: Readonly<Record<string, string>> = {
   "Comment updated.": "تم تحديث التعليق.",
   "Comment unchanged.": "لم يتغير التعليق.",
   "Comment deleted.": "تم حذف التعليق.",
+  'Please type "DELETE" to confirm account deletion.': "اكتب «DELETE» لتأكيد حذف الحساب.",
+  "Failed to update role.": "تعذر تحديث الدور.",
+  "Failed to add member.": "تعذرت إضافة العضو.",
+  "Failed to remove member.": "تعذرت إزالة العضو.",
+  "Failed to transfer ownership.": "تعذر نقل الملكية.",
+  "Unable to load notifications. Please try again.": "تعذر تحميل الإشعارات. حاول مجدداً.",
+  "Please check the confirmation box to proceed.": "حدّد خانة التأكيد للمتابعة.",
+  "Please select a team member to receive workspace ownership.": "اختر العضو الذي ستُنقل إليه ملكية مساحة العمل.",
+  "Invalid input.": "تحقق من البيانات المدخلة.",
 };
 
 export function translateMessage(text: string, locale: Locale): string {

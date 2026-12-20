@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { runInNewContext } from "node:vm";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
@@ -63,4 +64,12 @@ it("localizes interface text without changing user content", () => {
   expect(html).toContain("المهام<bdi>Tasks</bdi>");
   expect(html).toContain("English");
   expect(html).toContain('aria-label="التبديل إلى الإنجليزية"');
+});
+
+it("localizes fallback progress text on busy buttons", () => {
+  const html = renderToStaticMarkup(
+    <LanguageProvider locale="ar"><Button isLoading><span>Save</span></Button></LanguageProvider>,
+  );
+  expect(html).toContain("جارٍ التحميل");
+  expect(html).not.toContain("Loading...");
 });
