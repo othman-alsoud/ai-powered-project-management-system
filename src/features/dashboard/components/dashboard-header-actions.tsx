@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/features/i18n/language";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, FolderKanban, Plus, X } from "lucide-react";
@@ -19,6 +20,7 @@ export function DashboardHeaderActions({
   role,
   taskFormOptions,
 }: DashboardHeaderActionsProps) {
+  const { t } = useLanguage();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -65,7 +67,7 @@ export function DashboardHeaderActions({
             <button
               type="button"
               onClick={() => setToastMessage(null)}
-              aria-label="Dismiss notification"
+              aria-label={t("Dismiss notification", "إغلاق الإشعار")}
               className="inline-flex min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 items-center justify-center rounded p-0.5 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400"
             >
               <X className="h-3 w-3" aria-hidden="true" />
@@ -79,8 +81,8 @@ export function DashboardHeaderActions({
             onClick={() => setIsCreateOpen(true)}
             className="shrink-0"
           >
-            <Plus className="h-4 w-4 mr-1.5" aria-hidden="true" />
-            <span>New Task</span>
+            <Plus className="h-4 w-4 me-1.5" aria-hidden="true" />
+            <span>{t("New Task", "مهمة جديدة")}</span>
           </Button>
         ) : (
           <Link
@@ -88,7 +90,7 @@ export function DashboardHeaderActions({
             className="inline-flex h-11 md:h-10 items-center justify-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 shrink-0"
           >
             <FolderKanban className="h-4 w-4 text-teal-700 dark:text-teal-400" aria-hidden="true" />
-            <span>Create a Project First</span>
+            <span>{t("Create a Project First", "أنشئ مشروعًا أولًا")}</span>
           </Link>
         )}
       </div>
@@ -98,11 +100,11 @@ export function DashboardHeaderActions({
         <button
           type="button"
           onClick={() => setIsCreateOpen(true)}
-          aria-label="New Task"
-          className="fixed bottom-6 right-4 z-30 inline-flex h-12 items-center gap-1.5 rounded-full bg-teal-700 px-4 text-sm font-medium text-white shadow-md hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 focus-visible:ring-offset-2 md:hidden transition-colors"
+          aria-label={t("New Task", "مهمة جديدة")}
+          className="fixed bottom-6 end-4 z-30 inline-flex h-12 items-center gap-1.5 rounded-full bg-teal-700 px-4 text-sm font-medium text-white shadow-md hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 focus-visible:ring-offset-2 md:hidden transition-colors"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
-          <span>New Task</span>
+          <span>{t("New Task", "مهمة جديدة")}</span>
         </button>
       ) : null}
 

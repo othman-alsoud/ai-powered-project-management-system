@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/features/i18n/language";
 import { useRef, useState } from "react";
 import { addMemberAction } from "@/features/teams/actions";
 import { Button } from "@/components/ui/button";
@@ -19,6 +20,7 @@ export function AddMemberDialog({
   teamId,
   onMemberAdded,
 }: AddMemberDialogProps) {
+  const { t, message } = useLanguage();
   const emailInputRef = useRef<HTMLInputElement>(null);
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<"MANAGER" | "MEMBER">("MEMBER");
@@ -82,10 +84,10 @@ export function AddMemberDialog({
                 id="add-member-dialog-title"
                 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100"
               >
-                Add Team Member
+                {t("Add Team Member", "إضافة عضو إلى الفريق")}
               </h2>
               <p className="text-xs text-slate-600 dark:text-slate-400">
-                Add an existing registered user to this workspace.
+                {t("Add an existing registered user to this workspace.", "أضف مستخدمًا مسجّلًا إلى مساحة العمل.")}
               </p>
             </div>
           </div>
@@ -94,7 +96,7 @@ export function AddMemberDialog({
             onClick={handleClose}
             disabled={isSubmitting}
             className="inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-lg text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 transition-colors cursor-pointer shrink-0"
-            aria-label="Close dialog"
+            aria-label={t("Close dialog", "إغلاق النافذة")}
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -106,12 +108,13 @@ export function AddMemberDialog({
               htmlFor="member-email-input"
               className="text-xs font-medium text-slate-700 dark:text-slate-300"
             >
-              Email Address <span aria-hidden="true" className="text-red-600">*</span>
+              {t("Email Address", "البريد الإلكتروني")} <span aria-hidden="true" className="text-red-600">*</span>
             </label>
             <input
               ref={emailInputRef}
               id="member-email-input"
               type="email"
+              dir="ltr"
               required
               aria-required="true"
               placeholder="colleague@example.com"
@@ -129,7 +132,7 @@ export function AddMemberDialog({
               htmlFor="member-role-select"
               className="text-xs font-medium text-slate-700 dark:text-slate-300"
             >
-              Role
+              {t("Role", "الدور")}
             </label>
             <select
               id="member-role-select"
@@ -138,8 +141,8 @@ export function AddMemberDialog({
               disabled={isSubmitting}
               className="h-11 sm:h-10 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/80 px-3 text-sm text-slate-900 dark:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 focus-visible:border-teal-700 transition-all disabled:opacity-50"
             >
-              <option value="MEMBER">Member (Standard access)</option>
-              <option value="MANAGER">Manager (Can manage projects &amp; tasks)</option>
+              <option value="MEMBER">{t("Member (Standard access)", "عضو (صلاحيات عادية)")}</option>
+              <option value="MANAGER">{t("Manager (Can manage projects & tasks)", "مدير (يمكنه إدارة المشاريع والمهام)")}</option>
             </select>
           </div>
 
@@ -149,7 +152,7 @@ export function AddMemberDialog({
               role="alert"
               className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/60 dark:text-red-300"
             >
-              {error}
+              {message(error)}
             </div>
           )}
 
@@ -161,7 +164,7 @@ export function AddMemberDialog({
               disabled={isSubmitting}
               className="min-h-[44px] sm:min-h-0"
             >
-              Cancel
+              {t("Cancel", "إلغاء")}
             </Button>
             <Button
               type="submit"
@@ -170,7 +173,7 @@ export function AddMemberDialog({
               disabled={isSubmitting || !email.trim()}
               className="min-h-[44px] sm:min-h-0"
             >
-              Add Member
+              {t("Add Member", "إضافة عضو")}
             </Button>
           </div>
         </form>

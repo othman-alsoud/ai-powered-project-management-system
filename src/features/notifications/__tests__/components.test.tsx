@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import React from "react";
 import { renderToString } from "react-dom/server";
+import { LanguageProvider } from "@/features/i18n/language";
+import { NotificationItem } from "../components/notification-item";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({
@@ -68,6 +70,37 @@ const inaccessibleDeletedActorNotif: NotificationItemDTO = {
 };
 
 describe("notification formatters & bell UI", () => {
+  it("localizes generated notification templates and preserves embedded titles verbatim", () => {
+    const html = renderToString(
+      <LanguageProvider locale="ar">
+        {[unreadTeamANotif, inaccessibleDeletedActorNotif, {
+          ...unreadTeamANotif, type: "task_status_changed", title: "Task status updated",
+          message: '"Review "In Progress" log" moved from In Progress to In Review.',
+        }, {
+          ...unreadTeamANotif, type: "project_completed", title: "Project completed",
+          message: 'Project "Completed" was marked as Completed.',
+        }].map((item) => (
+          <NotificationItem key={item.type} item={item} nowMs={null} isPending={false}
+            onOpenItem={vi.fn()} onMarkRead={vi.fn()} />
+        ))}
+      </LanguageProvider>,
+    );
+    expect(html).toContain("إشعار غير متاح");
+    expect(html).toContain("تحديد كمقروء");
+    expect(html).toContain("Implement auth");
+    expect(html).toContain("Review &quot;In Progress&quot; log");
+    expect(html).toContain("Completed");
+    expect(html).toContain("قيد المراجعة");
+    expect(html).not.toMatch(/moved from|was marked as|You were assigned|Notification unavailable/);
+  });
+
+  it("renders Arabic relative times and UTC dates independently of the browser locale", () => {
+    const iso = "2026-11-26T04:00:00.000Z";
+    expect(formatNotificationTimestampUtc(iso, "ar")).toContain("نوفمبر");
+    expect(formatNotificationRelativeTime(iso, Date.parse(iso), "ar")).toBe("الآن");
+    expect(formatNotificationRelativeTime(iso, Date.parse(iso) + 300000, "ar")).toContain("دقائق");
+  });
+
   it("formats unread badges (0 hidden, 1-9 exact, 10+ -> 9+) and hydration-safe UTC/relative timestamps", () => {
     expect(formatUnreadBadgeCount(0)).toBeNull();
     expect(formatUnreadBadgeCount(-1)).toBeNull();

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/features/i18n/language";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { FilterX, History, RefreshCw } from "lucide-react";
@@ -8,7 +9,7 @@ import { Card } from "@/components/ui/card";
 import type { ActionResult } from "@/features/teams/actions";
 import { getTeamActivityAction } from "../actions";
 import { ACTIVITY_ACTIONS, ACTIVITY_FEED_DEFAULT_LIMIT } from "../constants";
-import { ACTIVITY_ACTION_LABELS } from "../formatters";
+import { ACTIVITY_ACTION_LABELS, ARABIC_ACTIVITY_ACTION_LABELS } from "../formatters";
 import type {
   ActivityAction,
   ActivityFeedPage,
@@ -89,6 +90,7 @@ export function ActivityTimeline({
   scopedProjectId,
   projects = [],
 }: ActivityTimelineProps) {
+  const { t, isArabic, message } = useLanguage();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -259,7 +261,7 @@ export function ActivityTimeline({
 
   return (
     <section
-      aria-label={scopedProjectId ? "Project activity timeline" : "Team activity timeline"}
+      aria-label={scopedProjectId ? t("Project activity timeline", "سجلّ نشاط المشروع") : t("Team activity timeline", "سجلّ نشاط الفريق")}
       aria-busy={isBusy}
       className="flex flex-col gap-4"
     >
@@ -272,7 +274,7 @@ export function ActivityTimeline({
                 htmlFor="activity-action-filter"
                 className="text-xs font-medium text-slate-600 dark:text-slate-300"
               >
-                Action type
+                {t("Action type", "نوع الإجراء")}
               </label>
               <select
                 id="activity-action-filter"
@@ -287,10 +289,10 @@ export function ActivityTimeline({
                 }}
                 className="h-11 sm:h-9 w-full rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm text-slate-900 dark:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 disabled:opacity-60"
               >
-                <option value="">All actions</option>
+                <option value="">{t("All actions", "كل الإجراءات")}</option>
                 {ACTIVITY_ACTIONS.map((action) => (
                   <option key={action} value={action}>
-                    {ACTIVITY_ACTION_LABELS[action]}
+                    {isArabic ? ARABIC_ACTIVITY_ACTION_LABELS[action] : ACTIVITY_ACTION_LABELS[action]}
                   </option>
                 ))}
               </select>
@@ -302,7 +304,7 @@ export function ActivityTimeline({
                   htmlFor="activity-project-filter"
                   className="text-xs font-medium text-slate-600 dark:text-slate-300"
                 >
-                  Project
+                  {t("Project", "المشروع")}
                 </label>
                 <select
                   id="activity-project-filter"
@@ -314,9 +316,9 @@ export function ActivityTimeline({
                   }}
                   className="h-11 sm:h-9 w-full rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-sm text-slate-900 dark:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 disabled:opacity-60"
                 >
-                  <option value="">All projects</option>
+                  <option value="">{t("All projects", "كل المشاريع")}</option>
                   {projects.map((project) => (
-                    <option key={project.id} value={project.id}>
+                    <option key={project.id} value={project.id} dir="auto">
                       {project.name}
                     </option>
                   ))}
@@ -336,7 +338,7 @@ export function ActivityTimeline({
                 className="min-h-[44px] sm:min-h-[36px]"
                 leftIcon={<FilterX className="h-3.5 w-3.5" aria-hidden="true" />}
               >
-                Clear filters
+                {t("Clear filters", "مسح عوامل التصفية")}
               </Button>
             ) : null}
 
@@ -352,7 +354,7 @@ export function ActivityTimeline({
               className="min-h-[44px] sm:min-h-[36px]"
               leftIcon={<RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />}
             >
-              Refresh
+              {t("Refresh", "تحديث")}
             </Button>
           </div>
         </div>
@@ -365,7 +367,7 @@ export function ActivityTimeline({
           className="rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/50 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
         >
           <p className="text-xs font-medium text-rose-700 dark:text-rose-300">
-            {error}
+            {message(error)}
           </p>
           <Button
             type="button"
@@ -375,7 +377,7 @@ export function ActivityTimeline({
             onClick={handleRetry}
             className="min-h-[44px] sm:min-h-[32px] shrink-0"
           >
-            Retry
+            {t("Retry", "إعادة المحاولة")}
           </Button>
         </div>
       ) : null}
@@ -386,9 +388,9 @@ export function ActivityTimeline({
           className="p-4 flex flex-col gap-3"
           role="status"
           aria-busy="true"
-          aria-label="Loading activity"
+          aria-label={t("Loading activity", "جارٍ تحميل النشاط")}
         >
-          <span className="sr-only">Loading activity entries…</span>
+          <span className="sr-only">{t("Loading activity entries…", "جارٍ تحميل سجلّ النشاط…")}</span>
           {Array.from({ length: 4 }).map((_, idx) => (
             <div
               key={idx}
@@ -405,15 +407,15 @@ export function ActivityTimeline({
           <div className="flex flex-col gap-1">
             <h2 className="text-sm font-medium text-slate-800 dark:text-slate-200">
               {hasFilters
-                ? "No matching activity"
+                ? t("No matching activity", "لا توجد أنشطة مطابقة")
                 : scopedProjectId
-                  ? "No project activity yet"
-                  : "No team activity yet"}
+                  ? t("No project activity yet", "لا يوجد نشاط في المشروع بعد")
+                  : t("No team activity yet", "لا يوجد نشاط للفريق بعد")}
             </h2>
             <p className="text-xs text-slate-600 dark:text-slate-400 max-w-sm">
               {hasFilters
-                ? "Try adjusting or clearing your activity filters."
-                : "Actions such as project updates, task status changes, and comments will appear here chronologically."}
+                ? t("Try adjusting or clearing your activity filters.", "جرّب تعديل عوامل التصفية أو مسحها.")
+                : t("Actions such as project updates, task status changes, and comments will appear here chronologically.", "ستظهر هنا تحديثات المشاريع وتغييرات حالة المهام والتعليقات بترتيب زمني.")}
             </p>
           </div>
           {hasFilters ? (
@@ -424,7 +426,7 @@ export function ActivityTimeline({
               onClick={() => handleFilterChange(undefined, undefined)}
               className="min-h-[44px] sm:min-h-[36px] mt-1"
             >
-              Clear filters
+              {t("Clear filters", "مسح عوامل التصفية")}
             </Button>
           ) : null}
         </Card>
@@ -443,7 +445,9 @@ export function ActivityTimeline({
           {/* Pagination Footer */}
           <div className="border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-              {hasMore
+              {isArabic
+                ? `عدد الأنشطة المعروضة ${items.length}${hasMore ? "" : " — وصلت إلى نهاية سجلّ النشاط."}`
+                : hasMore
                 ? `Showing ${items.length} activity entries`
                 : `Showing ${items.length} ${items.length === 1 ? "entry" : "entries"} — you've reached the end of the activity timeline.`}
             </p>
@@ -458,7 +462,7 @@ export function ActivityTimeline({
                 onClick={() => void handleLoadMore()}
                 className="min-h-[44px] sm:min-h-[36px]"
               >
-                {isLoadingMore ? "Loading..." : "Load more"}
+                {isLoadingMore ? t("Loading...", "جارٍ التحميل…") : t("Load more", "عرض المزيد")}
               </Button>
             ) : null}
           </div>

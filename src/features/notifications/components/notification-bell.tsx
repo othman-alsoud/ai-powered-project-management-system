@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/features/i18n/language";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Bell, CheckCheck, Loader2, RefreshCw, X } from "lucide-react";
@@ -16,7 +17,7 @@ import {
   NOTIFICATIONS_DEFAULT_LIMIT,
   NOTIFICATIONS_POLL_INTERVAL_MS,
 } from "../constants";
-import { formatUnreadBadgeCount } from "../formatters";
+import { formatUnreadBadgeCount, unavailableNotificationMessage } from "../formatters";
 import type { NotificationFilter, NotificationItemDTO } from "../types";
 import { NotificationItem } from "./notification-item";
 
@@ -492,8 +493,9 @@ export function NotificationBellTrigger({
   variant,
   onClick,
 }: NotificationBellTriggerProps) {
+  const { t } = useLanguage();
   const badgeLabel = formatUnreadBadgeCount(unreadCount);
-  const ariaLabel = `Notifications, ${unreadCount} unread`;
+  const ariaLabel = t(`Notifications, ${unreadCount} unread`, `الإشعارات، عدد غير المقروءة ${unreadCount}`);
 
   if (variant === "desktop-expanded") {
     return (
@@ -517,14 +519,14 @@ export function NotificationBellTrigger({
             {badgeLabel && (
               <span
                 aria-hidden="true"
-                className="absolute -top-1.5 -right-2 inline-flex min-w-[16px] h-4 items-center justify-center rounded-full bg-[--color-priority-high] px-1 text-[10px] font-semibold leading-none text-white"
+                className="absolute -top-1.5 -end-2 inline-flex min-w-[16px] h-4 items-center justify-center rounded-full bg-[--color-priority-high] px-1 text-[10px] font-semibold leading-none text-white"
               >
-                {badgeLabel}
+                <bdi dir="ltr">{badgeLabel}</bdi>
               </span>
             )}
           </span>
-          <span className="truncate">Notifications</span>
-          <span className="sr-only">{`, ${unreadCount} unread`}</span>
+          <span className="truncate">{t("Notifications", "الإشعارات")}</span>
+          <span className="sr-only">{t(`, ${unreadCount} unread`, `، عدد غير المقروءة ${unreadCount}`)}</span>
         </span>
       </button>
     );
@@ -552,9 +554,9 @@ export function NotificationBellTrigger({
       {badgeLabel && (
         <span
           aria-hidden="true"
-          className="absolute top-1 right-1 inline-flex min-w-[16px] h-4 items-center justify-center rounded-full bg-[--color-priority-high] px-1 text-[10px] font-semibold leading-none text-white"
+          className="absolute top-1 end-1 inline-flex min-w-[16px] h-4 items-center justify-center rounded-full bg-[--color-priority-high] px-1 text-[10px] font-semibold leading-none text-white"
         >
-          {badgeLabel}
+          <bdi dir="ltr">{badgeLabel}</bdi>
         </span>
       )}
     </button>
@@ -608,6 +610,7 @@ export function NotificationPopover({
   onLoadMore,
   onRetry,
 }: NotificationPopoverProps) {
+  const { locale, t, message, isArabic } = useLanguage();
   const localPopoverRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<Record<NotificationFilter, HTMLButtonElement | null>>({
     all: null,
@@ -621,10 +624,10 @@ export function NotificationPopover({
 
   const positionClasses =
     placement === "mobile"
-      ? "fixed top-16 right-3 left-3 sm:left-auto sm:w-96 z-50"
+      ? "fixed top-16 end-3 start-3 sm:start-auto sm:w-96 z-50"
       : placement === "desktop-collapsed"
-        ? "fixed bottom-4 left-[68px] w-96 max-w-[calc(100vw-84px)] z-50"
-        : "fixed bottom-4 left-[248px] w-96 max-w-[calc(100vw-264px)] z-50";
+        ? "fixed bottom-4 start-[68px] w-96 max-w-[calc(100vw-84px)] z-50"
+        : "fixed bottom-4 start-[248px] w-96 max-w-[calc(100vw-264px)] z-50";
 
   const tabs: readonly NotificationFilter[] = ["all", "unread"];
 
@@ -633,9 +636,9 @@ export function NotificationPopover({
     currentIndex: number,
   ) {
     let nextIndex: number | null = null;
-    if (event.key === "ArrowRight") {
+    if (event.key === (isArabic ? "ArrowLeft" : "ArrowRight")) {
       nextIndex = (currentIndex + 1) % tabs.length;
-    } else if (event.key === "ArrowLeft") {
+    } else if (event.key === (isArabic ? "ArrowRight" : "ArrowLeft")) {
       nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
     } else if (event.key === "Home") {
       nextIndex = 0;
@@ -666,14 +669,14 @@ export function NotificationPopover({
       tabIndex={-1}
       role="dialog"
       aria-modal="false"
-      aria-label="Notifications"
+      aria-label={t("Notifications", "الإشعارات")}
       className={`${positionClasses} flex max-h-[min(32rem,calc(100vh-5rem))] flex-col rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-lg focus:outline-none`}
     >
       {/* Header */}
       <div className="flex items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 px-3.5 py-2.5">
         <div className="flex items-center gap-2">
           <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-            Notifications
+            {t("Notifications", "الإشعارات")}
           </h2>
           {unreadCount > 0 && (
             <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:text-slate-300 tabular-nums">
@@ -690,13 +693,13 @@ export function NotificationPopover({
             className="inline-flex min-h-[44px] md:min-h-0 items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-teal-700 dark:text-teal-300 hover:bg-teal-50 dark:hover:bg-teal-950/50 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 cursor-pointer"
           >
             <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{isMarkingAll ? "Marking..." : "Mark all as read"}</span>
+            <span>{isMarkingAll ? t("Marking...", "جارٍ التحديد…") : t("Mark all as read", "تحديد الكل كمقروء")}</span>
           </button>
 
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close notifications"
+            aria-label={t("Close notifications", "إغلاق الإشعارات")}
             className="inline-flex min-h-[44px] min-w-[44px] md:min-h-[32px] md:min-w-[32px] items-center justify-center rounded-md p-1 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 cursor-pointer"
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -707,7 +710,7 @@ export function NotificationPopover({
       {/* Filter Tabs */}
       <div
         role="tablist"
-        aria-label="Filter notifications"
+        aria-label={t("Filter notifications", "تصفية الإشعارات")}
         className="flex items-center gap-1 border-b border-slate-200 dark:border-slate-800 px-3 py-1.5 bg-slate-50/70 dark:bg-slate-900/60"
       >
         {tabs.map((tab, index) => {
@@ -732,7 +735,7 @@ export function NotificationPopover({
                   : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
               }`}
             >
-              {tab === "all" ? "All" : "Unread"}
+              {tab === "all" ? t("All", "الكل") : t("Unread", "غير المقروءة")}
             </button>
           );
         })}
@@ -744,7 +747,7 @@ export function NotificationPopover({
           role="status"
           className="border-b border-amber-200 dark:border-amber-900/70 bg-amber-50 dark:bg-amber-950/40 px-3.5 py-2 text-xs text-amber-800 dark:text-amber-200"
         >
-          {unavailableNotice}
+          {unavailableNotificationMessage(unavailableNotice, locale)}
         </div>
       )}
 
@@ -761,14 +764,14 @@ export function NotificationPopover({
             className="flex items-center justify-center gap-2 py-10 text-xs text-slate-600 dark:text-slate-400"
           >
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            <span>Loading notifications...</span>
+            <span>{t("Loading notifications...", "جارٍ تحميل الإشعارات…")}</span>
           </div>
         ) : error ? (
           <div
             role="alert"
             className="flex flex-col items-center justify-center gap-2.5 px-4 py-8 text-center"
           >
-            <p className="text-xs text-red-600 dark:text-red-400">{error}</p>
+            <p className="text-xs text-red-600 dark:text-red-400">{message(error)}</p>
             <Button
               type="button"
               size="sm"
@@ -776,7 +779,7 @@ export function NotificationPopover({
               leftIcon={<RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />}
               onClick={onRetry}
             >
-              Retry
+              {t("Retry", "إعادة المحاولة")}
             </Button>
           </div>
         ) : items.length === 0 ? (
@@ -787,13 +790,13 @@ export function NotificationPopover({
             />
             <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
               {filter === "unread"
-                ? "You're all caught up"
-                : "No notifications yet"}
+                ? t("You're all caught up", "لا توجد إشعارات غير مقروءة")
+                : t("No notifications yet", "لا توجد إشعارات بعد")}
             </p>
             <p className="text-xs text-slate-600 dark:text-slate-400">
               {filter === "unread"
-                ? "All of your notifications have been read."
-                : "Task assignments, status updates, and project completions appear here."}
+                ? t("All of your notifications have been read.", "لقد قرأت جميع إشعاراتك.")
+                : t("Task assignments, status updates, and project completions appear here.", "تظهر هنا إشعارات إسناد المهام وتغيّر حالتها واكتمال المشاريع.")}
             </p>
           </div>
         ) : (
@@ -823,7 +826,7 @@ export function NotificationPopover({
             onClick={onLoadMore}
             className="w-full"
           >
-            Load more
+            {t("Load more", "عرض المزيد")}
           </Button>
         </div>
       )}

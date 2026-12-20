@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/features/i18n/language";
 import { useRef, useState } from "react";
 import { transferOwnershipAction } from "@/features/teams/actions";
 import type { TeamMemberSummary } from "@/features/teams/server";
@@ -24,6 +25,7 @@ export function TransferOwnershipDialog({
   currentUserId,
   onOwnershipTransferred,
 }: TransferOwnershipDialogProps) {
+  const { t, message } = useLanguage();
   const selectRef = useRef<HTMLSelectElement>(null);
   const [selectedUserId, setSelectedUserId] = useState<string>("");
   const [confirmed, setConfirmed] = useState(false);
@@ -96,10 +98,10 @@ export function TransferOwnershipDialog({
                 id="transfer-ownership-dialog-title"
                 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100"
               >
-                Transfer Ownership
+                {t("Transfer Ownership", "نقل الملكية")}
               </h2>
               <p className="text-xs text-slate-600 dark:text-slate-400">
-                Assign another workspace member as the primary owner.
+                {t("Assign another workspace member as the primary owner.", "اختر عضوًا آخر ليصبح مالك مساحة العمل.")}
               </p>
             </div>
           </div>
@@ -108,7 +110,7 @@ export function TransferOwnershipDialog({
             onClick={handleClose}
             disabled={isSubmitting}
             className="inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-lg text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 transition-colors cursor-pointer shrink-0"
-            aria-label="Close dialog"
+            aria-label={t("Close dialog", "إغلاق النافذة")}
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -119,9 +121,10 @@ export function TransferOwnershipDialog({
           <div className="flex items-start gap-2.5">
             <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400 mt-0.5" aria-hidden="true" />
             <div className="space-y-1">
-              <p className="font-semibold">Irreversible Action</p>
+              <p className="font-semibold">{t("Irreversible Action", "لا يمكنك التراجع عن هذا الإجراء")}</p>
               <p className="text-amber-800 dark:text-amber-300/90 leading-relaxed">
-                Upon transfer, you will become a <strong>Manager</strong>. Only the new owner will be able to manage billing, transfer ownership again, or delete this team.
+                {t("Upon transfer, you will become a", "بعد نقل الملكية، ستصبح")} <strong>{t("Manager", "مديرًا")}</strong>.
+                {" "}{t("Only the new owner will be able to manage billing, transfer ownership again, or delete this team.", "وحده المالك الجديد يستطيع إدارة الفوترة أو نقل الملكية مجددًا أو حذف الفريق.")}
               </p>
             </div>
           </div>
@@ -130,10 +133,10 @@ export function TransferOwnershipDialog({
         {/* Form */}
         {eligibleMembers.length === 0 ? (
           <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 p-4 text-center text-sm text-slate-600 dark:text-slate-300">
-            There are no other active members in this team. Add team members before transferring ownership.
+            {t("There are no other active members in this team. Add team members before transferring ownership.", "لا يوجد أعضاء نشطون آخرون في هذا الفريق. أضف أعضاء قبل نقل الملكية.")}
             <div className="mt-4 flex justify-end">
               <Button variant="outline" size="sm" onClick={handleClose} className="min-h-[44px] sm:min-h-0">
-                Close
+                {t("Close", "إغلاق")}
               </Button>
             </div>
           </div>
@@ -144,7 +147,7 @@ export function TransferOwnershipDialog({
                 htmlFor="new-owner-select"
                 className="text-xs font-medium text-slate-700 dark:text-slate-300"
               >
-                Select New Owner <span aria-hidden="true" className="text-red-600">*</span>
+                {t("Select New Owner", "اختر المالك الجديد")} <span aria-hidden="true" className="text-red-600">*</span>
               </label>
               <select
                 ref={selectRef}
@@ -158,10 +161,10 @@ export function TransferOwnershipDialog({
                 aria-describedby={error ? "transfer-ownership-error" : undefined}
                 className="h-11 sm:h-10 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800/80 px-3 text-sm text-slate-900 dark:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 focus-visible:border-teal-700 transition-all disabled:opacity-50"
               >
-                <option value="">-- Choose a team member --</option>
+                <option value="">{t("-- Choose a team member --", "اختر عضوًا من الفريق")}</option>
                 {eligibleMembers.map((m) => (
                   <option key={m.userId} value={m.userId}>
-                    {m.name} ({m.email}) — {m.role}
+                    {"\u2068"}{m.name}{"\u2069"} ({"\u2066"}{m.email}{"\u2069"}) — {message(m.role)}
                   </option>
                 ))}
               </select>
@@ -181,7 +184,7 @@ export function TransferOwnershipDialog({
                 htmlFor="confirm-transfer"
                 className="text-xs text-slate-600 dark:text-slate-300 select-none cursor-pointer leading-normal"
               >
-                I understand that I am relinquishing workspace ownership and my role will be demoted to Manager.
+                {t("I understand that I am relinquishing workspace ownership and my role will be demoted to Manager.", "أفهم أنني أتنازل عن ملكية مساحة العمل وأن دوري سيتغيّر إلى مدير.")}
               </label>
             </div>
 
@@ -192,7 +195,7 @@ export function TransferOwnershipDialog({
                 role="alert"
                 className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/60 dark:text-red-300"
               >
-                {error}
+                {message(error)}
               </div>
             )}
 
@@ -205,7 +208,7 @@ export function TransferOwnershipDialog({
                 disabled={isSubmitting}
                 className="min-h-[44px] sm:min-h-0"
               >
-                Cancel
+                {t("Cancel", "إلغاء")}
               </Button>
               <Button
                 type="submit"
@@ -214,7 +217,7 @@ export function TransferOwnershipDialog({
                 disabled={isSubmitting || !selectedUserId || !confirmed}
                 className="min-h-[44px] sm:min-h-0"
               >
-                Confirm Transfer
+                {t("Confirm Transfer", "تأكيد النقل")}
               </Button>
             </div>
           </form>

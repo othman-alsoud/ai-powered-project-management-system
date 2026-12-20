@@ -1,3 +1,6 @@
+"use client";
+
+import { useLanguage } from "@/features/i18n/language";
 import Link from "next/link";
 import { ArrowRight, History } from "lucide-react";
 import { ActivityItem } from "@/features/activity/components/activity-item";
@@ -12,6 +15,7 @@ export function RecentActivityPanel({
   teamId,
   items,
 }: RecentActivityPanelProps) {
+  const { t } = useLanguage();
   return (
     <section className="lg:col-span-4 flex flex-col rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
       <div className="flex items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 px-5 py-4">
@@ -21,10 +25,10 @@ export function RecentActivityPanel({
           </div>
           <div className="min-w-0">
             <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
-              Recent Activity
+              {t("Recent Activity", "النشاط الأخير")}
             </h2>
             <p className="text-xs text-slate-600 dark:text-slate-400 truncate">
-              Latest workspace updates
+              {t("Latest workspace updates", "آخر مستجدات مساحة العمل")}
             </p>
           </div>
         </div>
@@ -36,10 +40,10 @@ export function RecentActivityPanel({
             <History className="h-6 w-6 text-teal-700/80 dark:text-teal-400/80" aria-hidden="true" />
           </div>
           <h3 className="text-sm font-medium text-slate-700 dark:text-slate-200">
-            No recent activity
+            {t("No recent activity", "لا يوجد نشاط حديث")}
           </h3>
           <p className="max-w-xs text-xs text-slate-600 dark:text-slate-400">
-            Workspace changes will appear here as your team creates projects, tasks, and comments.
+            {t("Workspace changes will appear here as your team creates projects, tasks, and comments.", "ستظهر التغييرات هنا عندما ينشئ فريقك مشاريع ومهام ويضيف تعليقات.")}
           </p>
         </div>
       ) : (
@@ -55,8 +59,8 @@ export function RecentActivityPanel({
           href={`/teams/${teamId}/activity`}
           className="inline-flex min-h-[44px] md:min-h-0 items-center gap-1.5 text-xs font-medium text-teal-700 dark:text-teal-400 hover:text-teal-800 dark:hover:text-teal-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 rounded px-1 py-0.5"
         >
-          <span>View all activity</span>
-          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{t("View all activity", "عرض كل الأنشطة")}</span>
+          <ArrowRight className="rtl:rotate-180 h-3.5 w-3.5" aria-hidden="true" />
         </Link>
       </div>
     </section>

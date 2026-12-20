@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/features/i18n/language";
 import { useRouter } from "next/navigation";
 import { useState, useRef, useEffect } from "react";
 import { ChevronsUpDown, Check, Plus, Building2 } from "lucide-react";
@@ -28,6 +29,7 @@ export function TeamSwitcher({
   currentUserId,
   isCollapsed = false,
 }: TeamSwitcherProps) {
+  const { t, message } = useLanguage();
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -133,11 +135,11 @@ export function TeamSwitcher({
         aria-controls={isOpen ? "team-switcher-popover" : undefined}
         aria-label={
           isCollapsed
-            ? `Switch workspace (current: ${currentTeam.name})`
+            ? t(`Switch workspace (current: ${currentTeam.name})`, `تبديل مساحة العمل (الحالية ${currentTeam.name})`)
             : undefined
         }
         title={isCollapsed ? currentTeam.name : undefined}
-        className={`flex min-h-[44px] md:min-h-0 w-full items-center gap-2.5 rounded-lg p-1.5 text-left transition-all duration-150 hover:bg-slate-100 dark:hover:bg-slate-800/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 cursor-pointer ${
+        className={`flex min-h-[44px] md:min-h-0 w-full items-center gap-2.5 rounded-lg p-1.5 text-start transition-all duration-150 hover:bg-slate-100 dark:hover:bg-slate-800/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 cursor-pointer ${
           isCollapsed ? "justify-center" : "justify-between"
         }`}
       >
@@ -158,14 +160,14 @@ export function TeamSwitcher({
             <div className="min-w-0 flex-1 truncate">
               <div className="flex items-center gap-1.5">
                 <span className="truncate text-sm font-semibold text-slate-800 dark:text-slate-100">
-                  {currentTeam.name}
+                  <bdi>{currentTeam.name}</bdi>
                 </span>
                 <Badge variant={roleBadgeVariants[currentRole]} size="sm">
-                  {currentRole}
+                  {message(currentRole)}
                 </Badge>
               </div>
               <p className="truncate text-[11px] text-slate-600 dark:text-slate-400">
-                Workspace
+                {t("Workspace", "مساحة العمل")}
               </p>
             </div>
           )}
@@ -185,38 +187,38 @@ export function TeamSwitcher({
       {isOpen && (
         <div
           id="team-switcher-popover"
-          className="absolute left-0 top-full z-50 mt-1.5 w-64 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-1.5 shadow-xl backdrop-blur-md animate-in fade-in zoom-in-95 duration-100"
+          className="absolute start-0 top-full z-50 mt-1.5 w-64 max-w-[calc(100vw-2rem)] max-md:w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-1.5 shadow-xl backdrop-blur-md animate-in fade-in zoom-in-95 duration-100"
         >
           {/* Menu Header */}
           <div className="px-3 py-1.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
             <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-              Workspaces
+              {t("Workspaces", "مساحات العمل")}
             </p>
             <span className="text-[10px] font-medium text-slate-600 dark:text-slate-400">
-              {userTeams.length} total
+              {t(`${userTeams.length} total`, `الإجمالي ${userTeams.length}`)}
             </span>
           </div>
 
           {/* Teams List */}
           <div
             role="listbox"
-            aria-label="Workspaces list"
+            aria-label={t("Workspaces list", "قائمة مساحات العمل")}
             className="max-h-56 overflow-y-auto py-1"
           >
-            {userTeams.map((t, index) => {
-              const isSelected = t.id === currentTeam.id;
+            {userTeams.map((team, index) => {
+              const isSelected = team.id === currentTeam.id;
               return (
                 <button
-                  key={t.id}
+                  key={team.id}
                   ref={(el) => {
                     optionRefs.current[index] = el;
                   }}
                   type="button"
                   role="option"
                   aria-selected={isSelected}
-                  onClick={() => handleSelectTeam(t.id)}
+                  onClick={() => handleSelectTeam(team.id)}
                   onKeyDown={(e) => handleOptionKeyDown(e, index)}
-                  className={`flex min-h-[44px] md:min-h-0 w-full items-center justify-between px-3 py-2 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 cursor-pointer ${
+                  className={`flex min-h-[44px] md:min-h-0 w-full items-center justify-between px-3 py-2 text-start text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 cursor-pointer ${
                     isSelected
                       ? "bg-teal-50/80 dark:bg-teal-950/60 font-semibold text-teal-900 dark:text-teal-200"
                       : "text-slate-700 dark:text-slate-300 hover:bg-slate-100/70 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100 font-normal"
@@ -231,14 +233,14 @@ export function TeamSwitcher({
                           : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
                       }`}
                     >
-                      {t.name.charAt(0).toUpperCase()}
+                      {team.name.charAt(0).toUpperCase()}
                     </div>
-                    <span className="truncate text-xs">{t.name}</span>
+                    <span className="truncate text-xs"><bdi>{team.name}</bdi></span>
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
-                    <Badge variant={roleBadgeVariants[t.role]} size="sm">
-                      {t.role}
+                    <Badge variant={roleBadgeVariants[team.role]} size="sm">
+                      {message(team.role)}
                     </Badge>
                     {isSelected && (
                       <Check
@@ -260,13 +262,13 @@ export function TeamSwitcher({
                 setIsOpen(false);
                 setIsModalOpen(true);
               }}
-              className="flex min-h-[44px] md:min-h-0 w-full items-center gap-2 px-3 py-2 text-left text-xs font-semibold text-teal-700 dark:text-teal-400 transition-colors hover:bg-teal-50/60 dark:hover:bg-teal-950/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 cursor-pointer"
+              className="flex min-h-[44px] md:min-h-0 w-full items-center gap-2 px-3 py-2 text-start text-xs font-semibold text-teal-700 dark:text-teal-400 transition-colors hover:bg-teal-50/60 dark:hover:bg-teal-950/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 cursor-pointer"
             >
               <Plus
                 className="h-4 w-4 shrink-0 text-teal-700 dark:text-teal-400"
                 aria-hidden="true"
               />
-              <span>Create new workspace</span>
+              <span>{t("Create new workspace", "إنشاء مساحة عمل جديدة")}</span>
             </button>
           </div>
         </div>
@@ -277,7 +279,7 @@ export function TeamSwitcher({
           role="alert"
           className="mt-1.5 rounded-md border border-red-200 bg-red-50 px-2.5 py-1.5 text-[11px] text-red-700 dark:border-red-900 dark:bg-red-950/60 dark:text-red-300"
         >
-          {switchError}
+          {message(switchError)}
         </p>
       )}
 

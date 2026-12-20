@@ -20,7 +20,7 @@ export default function TeamDashboardLoading() {
           {Array.from({ length: 4 }).map((_, index) => (
             <div
               key={index}
-              className="p-5 border-b sm:border-b-0 sm:border-r last:border-r-0 border-slate-200 dark:border-slate-800 flex flex-col gap-3"
+              className="p-5 border-b sm:border-b-0 sm:border-e last:border-e-0 border-slate-200 dark:border-slate-800 flex flex-col gap-3"
             >
               <div className="h-3.5 w-24 rounded bg-slate-200 dark:bg-slate-800 animate-pulse" />
               <div className="h-7 w-12 rounded bg-slate-200 dark:bg-slate-800 animate-pulse" />

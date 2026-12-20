@@ -1,5 +1,6 @@
 "use client";
 
+import { T } from "@/features/i18n/language";
 import { AlertTriangle, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -25,14 +26,14 @@ export default function TeamDashboardError({
             <AlertTriangle className="h-6 w-6" aria-hidden="true" />
           </div>
           <h1 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-            Unable to load team dashboard
+            <T en="Unable to load team dashboard" ar="تعذّر تحميل لوحة تحكم الفريق" />
           </h1>
           <p className="max-w-md text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-            Something went wrong while fetching your workspace summary. Please try again.
+            <T en="Something went wrong while fetching your workspace summary. Please try again." ar="حدث خطأ أثناء تحميل ملخص مساحة العمل. حاول مرة أخرى." />
           </p>
           <Button type="button" onClick={reset} className="mt-2">
-            <RotateCcw className="h-4 w-4 mr-1.5" aria-hidden="true" />
-            <span>Try again</span>
+            <RotateCcw className="h-4 w-4 me-1.5" aria-hidden="true" />
+            <span><T en="Try again" ar="إعادة المحاولة" /></span>
           </Button>
         </div>
       </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { LanguageToggle, useLanguage } from "@/features/i18n/language";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useRef } from "react";
@@ -17,6 +18,7 @@ interface TeamsOnboardingProps {
 }
 
 export function TeamsOnboarding({ userId, userName }: TeamsOnboardingProps) {
+  const { t, message } = useLanguage();
   const router = useRouter();
   const isSubmittingRef = useRef(false);
 
@@ -86,6 +88,7 @@ export function TeamsOnboarding({ userId, userName }: TeamsOnboardingProps) {
       />
 
       <div className="relative w-full max-w-lg rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-10 shadow-xl backdrop-blur-xs">
+        <div className="mb-4 flex justify-end"><LanguageToggle /></div>
         {/* Step pill & Icon */}
         <div className="flex items-start gap-4">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-teal-50 dark:bg-teal-950/80 text-teal-700 dark:text-teal-400 border border-teal-200/80 dark:border-teal-800 shadow-xs">
@@ -94,18 +97,18 @@ export function TeamsOnboarding({ userId, userName }: TeamsOnboardingProps) {
           <div>
             <div className="mb-1.5 flex items-center gap-2">
               <Badge variant="teal" size="sm" dot>
-                Step 1 of 1 &bull; Initial Setup
+                {t("Step 1 of 1 • Initial Setup", "الخطوة 1 من 1 • الإعداد الأولي")}
               </Badge>
             </div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-              Welcome, {userName}!
+            <h1 className="break-words text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+              {t("Welcome,", "مرحبًا،")} <bdi>{userName}</bdi>!
             </h1>
           </div>
         </div>
 
         <p className="mt-3.5 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-          To begin tracking projects, managing tasks, and collaborating with teammates, create your primary workspace. You will be assigned as the workspace{" "}
-          <span className="font-semibold text-slate-900 dark:text-slate-200">OWNER</span>.
+          {t("To begin tracking projects, managing tasks, and collaborating with teammates, create your primary workspace. You will be assigned as the workspace", "أنشئ مساحة عملك الأساسية لتتبّع المشاريع وإدارة المهام والتعاون مع فريقك. ستكون")}{" "}
+          <span className="font-semibold text-slate-900 dark:text-slate-200">{t("OWNER", "مالك مساحة العمل")}</span>.
         </p>
 
         {error && (
@@ -114,7 +117,7 @@ export function TeamsOnboarding({ userId, userName }: TeamsOnboardingProps) {
             className="mt-5 flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 p-3.5 text-xs text-red-700 dark:bg-red-950/60 dark:border-red-900 dark:text-red-300"
           >
             <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
-            <span className="leading-tight">{error}</span>
+            <span className="leading-tight">{message(error)}</span>
           </div>
         )}
 
@@ -124,11 +127,12 @@ export function TeamsOnboarding({ userId, userName }: TeamsOnboardingProps) {
               htmlFor="onboarding-team-name"
               className="text-xs font-semibold text-slate-700 dark:text-slate-300"
             >
-              Workspace name <span aria-hidden="true" className="text-red-600 dark:text-red-400">*</span>
+              {t("Workspace name", "اسم مساحة العمل")} <span aria-hidden="true" className="text-red-600 dark:text-red-400">*</span>
             </label>
             <input
               id="onboarding-team-name"
               type="text"
+              dir="auto"
               required
               aria-required="true"
               disabled={isSubmitting}
@@ -137,7 +141,7 @@ export function TeamsOnboarding({ userId, userName }: TeamsOnboardingProps) {
                 setName(e.target.value);
                 if (nameError) setNameError(null);
               }}
-              placeholder="e.g. Acme Engineering or Product Studio"
+              placeholder={t("e.g. Acme Engineering or Product Studio", "مثلًا، فريق الهندسة أو استوديو التصميم")}
               maxLength={50}
               aria-invalid={Boolean(nameError)}
               aria-describedby={nameError ? "onboarding-name-error" : "onboarding-name-hint"}
@@ -153,11 +157,11 @@ export function TeamsOnboarding({ userId, userName }: TeamsOnboardingProps) {
             />
             {nameError ? (
               <p id="onboarding-name-error" role="alert" className="text-xs text-red-600 dark:text-red-400 font-medium">
-                {nameError}
+                {message(nameError)}
               </p>
             ) : (
               <p id="onboarding-name-hint" className="text-xs text-slate-600 dark:text-slate-400">
-                Between 1 and 50 characters. Usually your team, project, or company name.
+                {t("Between 1 and 50 characters. Usually your team, project, or company name.", "من حرف واحد إلى 50 حرفًا. يمكنك استخدام اسم الفريق أو المشروع أو الشركة.")}
               </p>
             )}
           </div>
@@ -167,21 +171,22 @@ export function TeamsOnboarding({ userId, userName }: TeamsOnboardingProps) {
               htmlFor="onboarding-team-desc"
               className="text-xs font-semibold text-slate-700 dark:text-slate-300"
             >
-              Description <span className="text-xs font-normal text-slate-600 dark:text-slate-400">(optional)</span>
+              {t("Description", "الوصف")} <span className="text-xs font-normal text-slate-600 dark:text-slate-400">{t("(optional)", "(اختياري)")}</span>
             </label>
             <textarea
               id="onboarding-team-desc"
               rows={3}
+              dir="auto"
               disabled={isSubmitting}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="What does this team build or deliver?"
+              placeholder={t("What does this team build or deliver?", "ماذا يقدّم هذا الفريق؟")}
               maxLength={200}
               aria-describedby="onboarding-desc-hint"
               className="w-full resize-none rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-850 p-3 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 transition-all duration-150 shadow-2xs hover:border-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-700/25 focus:border-teal-700 dark:focus:ring-teal-400/25 dark:focus:border-teal-400 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:opacity-60"
             />
             <p id="onboarding-desc-hint" className="text-[11px] text-slate-600 dark:text-slate-400">
-              Maximum 200 characters.
+              {t("Maximum 200 characters.", "الحد الأقصى 200 حرف.")}
             </p>
           </div>
 
@@ -192,9 +197,9 @@ export function TeamsOnboarding({ userId, userName }: TeamsOnboardingProps) {
             className="mt-2 w-full"
             isLoading={isSubmitting}
             disabled={!name.trim()}
-            rightIcon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}
+            rightIcon={<ArrowRight className="rtl:rotate-180 h-4 w-4" aria-hidden="true" />}
           >
-            Create Team Workspace
+            {t("Create Team Workspace", "إنشاء مساحة عمل للفريق")}
           </Button>
         </form>
 
@@ -203,7 +208,7 @@ export function TeamsOnboarding({ userId, userName }: TeamsOnboardingProps) {
             href="/account"
             className="inline-flex min-h-[44px] md:min-h-0 items-center text-xs font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 rounded-sm px-1 transition-colors"
           >
-            Account settings &amp; deletion
+            {t("Account settings & deletion", "إعدادات الحساب وحذفه")}
           </Link>
         </div>
       </div>

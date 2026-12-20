@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/features/i18n/language";
 import { useRouter } from "next/navigation";
 import { useState, useRef } from "react";
 import { X, Building2, AlertCircle } from "lucide-react";
@@ -16,6 +17,7 @@ interface CreateTeamModalProps {
 }
 
 export function CreateTeamModal({ isOpen, onClose, currentUserId }: CreateTeamModalProps) {
+  const { t, message } = useLanguage();
   const router = useRouter();
   const isSubmittingRef = useRef(false);
   const nameInputRef = useRef<HTMLInputElement>(null);
@@ -99,10 +101,10 @@ export function CreateTeamModal({ isOpen, onClose, currentUserId }: CreateTeamMo
               id="create-team-modal-title"
               className="text-base font-semibold text-slate-900 dark:text-slate-100"
             >
-              Create a new workspace
+              {t("Create a new workspace", "إنشاء مساحة عمل جديدة")}
             </h2>
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              You will be assigned as the workspace OWNER.
+              {t("You will be assigned as the workspace OWNER.", "ستصبح مالك مساحة العمل.")}
             </p>
           </div>
         </div>
@@ -110,7 +112,7 @@ export function CreateTeamModal({ isOpen, onClose, currentUserId }: CreateTeamMo
           type="button"
           onClick={onClose}
           disabled={isSubmitting}
-          aria-label="Close dialog"
+          aria-label={t("Close dialog", "إغلاق النافذة")}
           className="inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-lg text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 cursor-pointer shrink-0"
         >
           <X className="h-4 w-4" aria-hidden="true" />
@@ -123,7 +125,7 @@ export function CreateTeamModal({ isOpen, onClose, currentUserId }: CreateTeamMo
           className="mt-4 flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700 dark:bg-red-950/60 dark:border-red-900 dark:text-red-300"
         >
           <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
-          <span className="leading-tight">{error}</span>
+          <span className="leading-tight">{message(error)}</span>
         </div>
       )}
 
@@ -133,12 +135,13 @@ export function CreateTeamModal({ isOpen, onClose, currentUserId }: CreateTeamMo
             htmlFor="team-name"
             className="text-xs font-semibold text-slate-700 dark:text-slate-300"
           >
-            Workspace name <span aria-hidden="true" className="text-red-600">*</span>
+            {t("Workspace name", "اسم مساحة العمل")} <span aria-hidden="true" className="text-red-600">*</span>
           </label>
           <input
             ref={nameInputRef}
             id="team-name"
             type="text"
+              dir="auto"
             required
             aria-required="true"
             disabled={isSubmitting}
@@ -147,7 +150,7 @@ export function CreateTeamModal({ isOpen, onClose, currentUserId }: CreateTeamMo
               setName(e.target.value);
               if (nameError) setNameError(null);
             }}
-            placeholder="e.g. Design Systems"
+            placeholder={t("e.g. Design Systems", "مثلًا، أنظمة التصميم")}
             maxLength={50}
             aria-invalid={Boolean(nameError)}
             aria-describedby={nameError ? "modal-name-error" : undefined}
@@ -163,7 +166,7 @@ export function CreateTeamModal({ isOpen, onClose, currentUserId }: CreateTeamMo
           />
           {nameError && (
             <p id="modal-name-error" role="alert" className="text-xs text-red-600 dark:text-red-400 font-medium">
-              {nameError}
+              {message(nameError)}
             </p>
           )}
         </div>
@@ -173,21 +176,22 @@ export function CreateTeamModal({ isOpen, onClose, currentUserId }: CreateTeamMo
             htmlFor="team-description"
             className="text-xs font-semibold text-slate-700 dark:text-slate-300"
           >
-            Description <span className="text-xs font-normal text-slate-500 dark:text-slate-400">(optional)</span>
+            {t("Description", "الوصف")} <span className="text-xs font-normal text-slate-500 dark:text-slate-400">{t("(optional)", "(اختياري)")}</span>
           </label>
           <textarea
             id="team-description"
             rows={3}
+              dir="auto"
             disabled={isSubmitting}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            placeholder="Workspace purpose and focus"
+            placeholder={t("Workspace purpose and focus", "هدف مساحة العمل ومجالها")}
             maxLength={200}
             aria-describedby="team-description-hint"
             className="w-full resize-none rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-850 p-3 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 transition-all duration-150 shadow-2xs hover:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 focus-visible:border-teal-700 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:opacity-60"
           />
           <p id="team-description-hint" className="text-xs text-slate-500 dark:text-slate-400">
-            Maximum 200 characters.
+            {t("Maximum 200 characters.", "الحد الأقصى 200 حرف.")}
           </p>
         </div>
 
@@ -201,7 +205,7 @@ export function CreateTeamModal({ isOpen, onClose, currentUserId }: CreateTeamMo
             disabled={isSubmitting}
             className="min-h-[44px] sm:min-h-0"
           >
-            Cancel
+            {t("Cancel", "إلغاء")}
           </Button>
           <Button
             type="submit"
@@ -211,7 +215,7 @@ export function CreateTeamModal({ isOpen, onClose, currentUserId }: CreateTeamMo
             disabled={!name.trim()}
             className="min-h-[44px] sm:min-h-0"
           >
-            Create Workspace
+            {t("Create Workspace", "إنشاء مساحة العمل")}
           </Button>
         </div>
       </form>
