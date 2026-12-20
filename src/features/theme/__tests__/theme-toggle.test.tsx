@@ -35,3 +35,10 @@ it("offers a theme switch in both public headers", () => {
     expect(header).toMatch(/aria-label="[^"]*System[^"]*Light[^"]*"/);
   }
 });
+
+it("keeps language controls available next to theme controls in both public headers", () => {
+  for (const shell of [<Home key="landing" />, <AuthLayout key="auth">Form</AuthLayout>]) {
+    const header = renderToStaticMarkup(shell).split("</header>")[0];
+    expect(header).toContain('aria-label="Switch to Arabic"');
+  }
+});

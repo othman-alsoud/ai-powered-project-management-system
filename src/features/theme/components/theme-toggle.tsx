@@ -1,13 +1,14 @@
 "use client";
 
+import { useLanguage } from "@/features/i18n/language";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { nextThemeMode, THEME_MODES } from "../theme";
 import { useTheme } from "../theme-store";
 
 const choices = {
-  light: { label: "Light", icon: Sun },
-  dark: { label: "Dark", icon: Moon },
-  system: { label: "System", icon: Monitor },
+  light: { label: "Light", ar: "فاتح", icon: Sun },
+  dark: { label: "Dark", ar: "داكن", icon: Moon },
+  system: { label: "System", ar: "النظام", icon: Monitor },
 };
 
 const focus = "focus-visible:relative focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 motion-reduce:transition-none";
@@ -15,15 +16,16 @@ const focus = "focus-visible:relative focus-visible:z-10 focus-visible:outline-n
 type ThemeControlProps = { className?: string };
 
 export function ThemeSegmentedControl({ className = "" }: ThemeControlProps) {
+  const { t } = useLanguage();
   const { mode, setTheme } = useTheme();
   return (
     <div
       role="group"
-      aria-label="Theme preference"
+      aria-label={t("Theme preference", "تفضيلات المظهر")}
       className={`flex gap-1 rounded-lg border border-slate-300 bg-slate-100 p-1 dark:border-slate-600 dark:bg-slate-950 ${className}`}
     >
       {THEME_MODES.map((choice) => {
-        const { label, icon: Icon } = choices[choice];
+        const { label, ar, icon: Icon } = choices[choice];
         return (
           <button
             key={choice}
@@ -37,7 +39,7 @@ export function ThemeSegmentedControl({ className = "" }: ThemeControlProps) {
             }`}
           >
             <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            {label}
+            {t(label, ar)}
           </button>
         );
       })}
@@ -46,9 +48,14 @@ export function ThemeSegmentedControl({ className = "" }: ThemeControlProps) {
 }
 
 export function ThemeCycleButton({ className = "" }: ThemeControlProps) {
+  const { t } = useLanguage();
   const { mode, cycleTheme } = useTheme();
-  const { label, icon: Icon } = choices[mode];
-  const hint = `Theme is ${label}. Switch to ${choices[nextThemeMode(mode)].label}`;
+  const { label, ar, icon: Icon } = choices[mode];
+  const next = choices[nextThemeMode(mode)];
+  const hint = t(
+    `Theme is ${label}. Switch to ${next.label}`,
+    `المظهر الحالي ${ar}. التبديل إلى ${next.ar}`
+  );
   return (
     <button
       type="button"

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import React from "react";
 import { renderToString } from "react-dom/server";
+import { LanguageProvider } from "@/features/i18n/language";
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {},
@@ -56,6 +57,39 @@ const mockUser = {
 describe("AccountPage (Server Component) & DeleteAccount UI", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  it("translates settings and deletion blockers while preserving user and team data", async () => {
+    vi.mocked(requireAuthPage).mockResolvedValueOnce(mockUser);
+    vi.mocked(getAccountDeletionEligibility).mockResolvedValueOnce({
+      eligible: false,
+      ownedTeams: [{ id: "team-1", name: "My Tasks", memberCount: 1, deletedAt: null }],
+      activeAssignedTaskCount: 3,
+      hasPasswordAccount: true,
+      authProviders: ["Email & Password"],
+    });
+    const html = renderToString(<LanguageProvider locale="ar">{await AccountPage()}</LanguageProvider>);
+    expect(html).toContain("إعدادات الحساب");
+    expect(html).toContain('aria-label="التبديل إلى الإنجليزية"');
+    expect(html).toContain('aria-label="تفضيلات المظهر"');
+    expect(html).toContain("البريد الإلكتروني وكلمة المرور");
+    expect(html).toContain("أضف عضوًا آخر");
+    expect(html).toContain("Alice Contributor");
+    expect(html).toContain("alice@example.com");
+    expect(html).toContain("My Tasks");
+    expect(html).toContain('href="/teams/team-1/settings"');
+  });
+
+  it("retains the exact deletion phrase in the Arabic confirmation dialog", () => {
+    const html = renderToString(
+      <LanguageProvider locale="ar">
+        <DeleteAccountDialog open onOpenChange={() => {}} userId="user-123" hasPasswordAccount />
+      </LanguageProvider>
+    );
+    expect(html).toContain("تأكيد حذف الحساب");
+    expect(html).toContain("كلمة المرور الحالية");
+    expect(html).toContain('placeholder="DELETE"');
+    expect(html).toContain('aria-label="إغلاق النافذة"');
   });
 
   it("redirects unauthenticated callers via requireAuthPage('/sign-in')", async () => {
