@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/features/i18n/language";
 import { useDroppable } from "@dnd-kit/core";
 import { Plus } from "lucide-react";
 import type { TeamRole } from "@/generated/prisma/client";
@@ -50,17 +51,19 @@ export function TaskKanbanColumn({
   onMoveTaskStatus,
   onQuickCreate,
 }: TaskKanbanColumnProps) {
+  const { t, message } = useLanguage();
   const { setNodeRef, isOver } = useDroppable({
     id: makeKanbanColumnDroppableId(status),
     data: { status },
   });
 
-  const label = TASK_STATUS_LABELS[status];
+  const label = message(TASK_STATUS_LABELS[status]);
+  const createLabel = t(`Create task in ${label}`, `إنشاء مهمة في «${label}»`);
 
   return (
     <section
       ref={setNodeRef}
-      aria-label={`${label} column (${tasks.length})`}
+      aria-label={t(`${label} column (${tasks.length})`, `عمود ${label} (${tasks.length})`)}
       className={`snap-start min-w-0 flex flex-col rounded-xl border transition-colors duration-100 ${
         isOver
           ? "border-teal-500 bg-teal-50/40 dark:bg-teal-950/20 ring-2 ring-teal-500/20"
@@ -84,8 +87,8 @@ export function TaskKanbanColumn({
         {canManageTasks && hasProjects ? (
           <button
             type="button"
-            aria-label={`Create task in ${label}`}
-            title={`Create task in ${label}`}
+            aria-label={createLabel}
+            title={createLabel}
             onClick={() => onQuickCreate(status)}
             className="inline-flex h-11 w-11 md:h-7 md:w-7 items-center justify-center rounded-md border border-transparent text-slate-600 dark:text-slate-400 hover:border-slate-200 dark:hover:border-slate-700 hover:bg-white dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 transition-colors shrink-0"
           >
@@ -98,7 +101,7 @@ export function TaskKanbanColumn({
         {tasks.length === 0 ? (
           <div className="flex-1 flex items-center justify-center rounded-lg border border-dashed border-slate-200 dark:border-slate-800 px-3 py-8 text-center">
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              {`No tasks in ${label}`}
+              {t(`No tasks in ${label}`, `لا توجد مهام في «${label}»`)}
             </p>
           </div>
         ) : (

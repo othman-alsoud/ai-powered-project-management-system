@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import React from "react";
 import { renderToString } from "react-dom/server";
+import { LanguageProvider } from "@/features/i18n/language";
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {},
@@ -208,6 +209,14 @@ describe("Project Pages (Server Components)", () => {
       expect(html).toContain("Deleted User");
       expect(html).toContain("Bob Manager");
       expect(html).not.toContain("Change project status");
+
+      const arabic = renderToString(<LanguageProvider locale="ar">{jsx}</LanguageProvider>);
+      expect(arabic).toContain('aria-label="أقسام المشروع"');
+      expect(arabic).toContain("العودة إلى المشاريع");
+      expect(arabic).toContain("نوفمبر");
+      expect(arabic).toContain("Milestone 2.1 Rollout");
+      expect(arabic).toContain("Full project CRUD delivery");
+      expect(arabic).toContain(`/teams/${teamId}/projects/${projectId}?tab=activity`);
     });
 
     it("calls notFound() when project does not exist, is soft-deleted, or belongs to another team", async () => {

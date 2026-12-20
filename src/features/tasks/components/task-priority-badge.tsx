@@ -1,3 +1,6 @@
+"use client";
+
+import { useLanguage } from "@/features/i18n/language";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
 import {
   TASK_PRIORITY_LABELS,
@@ -23,13 +26,14 @@ export function TaskPriorityBadge({
   size = "sm",
   className,
 }: TaskPriorityBadgeProps) {
+  const { message } = useLanguage();
   return (
     <Badge
       variant={PRIORITY_VARIANT_MAP[priority]}
       size={size}
       className={className}
     >
-      {TASK_PRIORITY_LABELS[priority]}
+      {message(TASK_PRIORITY_LABELS[priority])}
     </Badge>
   );
 }

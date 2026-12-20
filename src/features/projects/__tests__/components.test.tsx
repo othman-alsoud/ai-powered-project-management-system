@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import React from "react";
 import { renderToString } from "react-dom/server";
+import { LanguageProvider } from "@/features/i18n/language";
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {},
@@ -74,6 +75,38 @@ const mockProjects: ProjectSummary[] = [
 ];
 
 describe("Project UI Components", () => {
+  it("localizes the project list and edit form while retaining the original project data", () => {
+    const html = renderToString(
+      <LanguageProvider locale="ar">
+        <ProjectsManager teamId={teamId} projects={mockProjects} currentUserRole="OWNER" />
+        <ProjectFormDialog
+          open
+          onOpenChange={vi.fn()}
+          teamId={teamId}
+          mode="edit"
+          project={mockProjects[0]}
+        />
+        <DeleteProjectDialog
+          open
+          onOpenChange={vi.fn()}
+          teamId={teamId}
+          project={mockProjects[0]!}
+        />
+      </LanguageProvider>,
+    );
+
+    expect(html).toContain("مشروع جديد");
+    expect(html).toContain('aria-label="ترتيب المشاريع حسب"');
+    expect(html).toContain("اسم المشروع");
+    expect(html).toContain("حذف المشروع");
+    expect(html).toContain("ديسمبر");
+    expect(html).toContain('value="2026-12-01"');
+    expect(html).toContain('value="ACTIVE" selected=""');
+    expect(html).toContain("Core Auth Migration");
+    expect(html).toContain("Migrate legacy sessions");
+    expect(html).not.toContain("Save Changes");
+  });
+
   describe("ProjectStatusBadge", () => {
     it("renders visible text labels for all 5 ProjectStatus values", () => {
       expect(renderToString(<ProjectStatusBadge status="PLANNING" />)).toContain("Planning");

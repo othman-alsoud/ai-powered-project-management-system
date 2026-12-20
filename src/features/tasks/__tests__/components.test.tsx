@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import React from "react";
 import { renderToString } from "react-dom/server";
+import { LanguageProvider } from "@/features/i18n/language";
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {},
@@ -120,6 +121,69 @@ const sampleTasks: TaskSummary[] = [
 ];
 
 describe("Task UI Components", () => {
+  it("renders Arabic filters, pagination and dates without changing query or task data", () => {
+    const html = renderToString(
+      <LanguageProvider locale="ar">
+        <TasksManager
+          teamId={TEAM_ID}
+          tasks={sampleTasks}
+          projects={projects}
+          members={members}
+          currentUserId={USER_MEMBER_ID}
+          currentUserRole="MEMBER"
+          referenceDateIso="2026-11-24T12:00:00.000Z"
+          query={parseTaskQueryParams({ view: "list", q: "Assigned", priority: "HIGH" })}
+          totalCount={32}
+          totalPages={2}
+        />
+      </LanguageProvider>,
+    );
+
+    expect(html).toContain('aria-label="تصفية حسب الأولوية"');
+    expect(html).toContain('value="Assigned"');
+    expect(html).toContain('value="HIGH" selected="">عالية</option>');
+    expect(html).toContain('value="IN_PROGRESS" selected="">قيد التنفيذ</option>');
+    expect(html).toContain("Assigned Member Task");
+    expect(html).toContain("Mia Member");
+    expect(html).toContain("نوفمبر");
+    expect(html).toContain("التالي");
+    expect(html).not.toContain("مهمة جديدة");
+    expect(html).not.toContain("Search tasks or projects");
+  });
+
+  it("preserves draft values when rendering Arabic edit and delete dialogs", () => {
+    const html = renderToString(
+      <LanguageProvider locale="ar">
+        <TaskFormDialog
+          isOpen
+          mode="edit"
+          teamId={TEAM_ID}
+          task={sampleTasks[0]}
+          projects={projects}
+          members={members}
+          onClose={vi.fn()}
+          onSuccess={vi.fn()}
+        />
+        <DeleteTaskDialog
+          isOpen
+          teamId={TEAM_ID}
+          task={sampleTasks[0]!}
+          onClose={vi.fn()}
+          onSuccess={vi.fn()}
+        />
+      </LanguageProvider>,
+    );
+
+    expect(html).toContain("تعديل المهمة");
+    expect(html).toContain("حذف المهمة");
+    expect(html).toContain("حفظ التغييرات");
+    expect(html).toContain('value="2026-11-20"');
+    expect(html).toContain('value="Assigned Member Task"');
+    expect(html).toContain("Work on task endpoints");
+    expect(html).toContain(`value="${USER_MEMBER_ID}" selected=""`);
+    expect(html).not.toContain("Close dialog");
+  });
+
   describe("TaskStatusBadge & TaskPriorityBadge", () => {
     it("renders visible labels for all TaskStatus and TaskPriority values and violet styling for IN_REVIEW", () => {
       expect(renderToString(<TaskStatusBadge status="TODO" />)).toContain("To Do");

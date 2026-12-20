@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/features/i18n/language";
 import type * as React from "react";
 import { useDraggable } from "@dnd-kit/core";
 import { FolderKanban, GripVertical, User as UserIcon } from "lucide-react";
@@ -38,6 +39,7 @@ export function TaskKanbanCardView({
   onSelectTask,
   onMoveTaskStatus,
 }: TaskKanbanCardViewProps) {
+  const { t, message } = useLanguage();
   return (
     <article
       aria-busy={isPending}
@@ -56,9 +58,10 @@ export function TaskKanbanCardView({
           <button
             type="button"
             disabled={isPending}
-            aria-label={`Drag task ${task.title}`}
-            title="Drag to move column (or use keyboard Space + Arrow keys)"
+            aria-label={t(`Drag task ${task.title}`, `سحب المهمة ${task.title}`)}
+            title={t("Drag to move column (or use keyboard Space + Arrow keys)", "اسحب لنقل المهمة إلى عمود آخر أو استخدم مفتاح المسافة والأسهم")}
             {...dragHandleProps}
+            aria-roledescription={t("draggable", "عنصر قابل للسحب")}
             className={`inline-flex h-11 w-11 md:h-7 md:w-7 items-center justify-center rounded-md text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 touch-none select-none shrink-0 ${
               isPending ? "cursor-not-allowed opacity-50" : "cursor-grab active:cursor-grabbing"
             }`}
@@ -72,9 +75,9 @@ export function TaskKanbanCardView({
         <button
           type="button"
           onClick={() => onSelectTask(task)}
-          className="w-full text-left text-sm font-medium text-slate-900 dark:text-slate-100 hover:text-teal-700 dark:hover:text-teal-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 rounded-xs line-clamp-2 break-words"
+          className="w-full text-start text-sm font-medium text-slate-900 dark:text-slate-100 hover:text-teal-700 dark:hover:text-teal-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 rounded-xs line-clamp-2 break-words"
         >
-          {task.title}
+          <bdi>{task.title}</bdi>
         </button>
       </div>
 
@@ -82,7 +85,7 @@ export function TaskKanbanCardView({
         {!scopedProject ? (
           <span className="inline-flex items-center gap-1 rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[11px] font-medium text-slate-700 dark:text-slate-300 max-w-full">
             <FolderKanban className="h-3 w-3 shrink-0 text-slate-500 dark:text-slate-400" aria-hidden="true" />
-            <span className="truncate max-w-[140px]">{task.project.name}</span>
+            <span className="truncate max-w-[140px]"><bdi>{task.project.name}</bdi></span>
           </span>
         ) : null}
 
@@ -95,7 +98,7 @@ export function TaskKanbanCardView({
         <span className="inline-flex items-center gap-1 text-xs text-slate-600 dark:text-slate-300 min-w-0">
           <UserIcon className="h-3 w-3 shrink-0 text-slate-500 dark:text-slate-400" aria-hidden="true" />
           <span className="truncate max-w-[120px]">
-            {task.assignee?.name ?? "Unassigned"}
+            <bdi>{task.assignee?.name ?? t("Unassigned", "غير مسندة")}</bdi>
           </span>
         </span>
       </div>
@@ -104,7 +107,7 @@ export function TaskKanbanCardView({
         <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
           {canMove ? (
             <select
-              aria-label={`Change status for ${task.title}`}
+              aria-label={t(`Change status for ${task.title}`, `تغيير حالة المهمة ${task.title}`)}
               value={task.status}
               disabled={isPending}
               onChange={(event) =>
@@ -114,7 +117,7 @@ export function TaskKanbanCardView({
             >
               {TASK_STATUS_VALUES.map((value) => (
                 <option key={value} value={value}>
-                  {TASK_STATUS_LABELS[value]}
+                  {message(TASK_STATUS_LABELS[value])}
                 </option>
               ))}
             </select>

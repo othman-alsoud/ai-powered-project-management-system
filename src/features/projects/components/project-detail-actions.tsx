@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/features/i18n/language";
 import { useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
 import type { TeamRole } from "@/features/teams/server";
@@ -22,6 +23,7 @@ export function ProjectDetailActions({
   project,
   currentUserRole,
 }: ProjectDetailActionsProps) {
+  const { t, message } = useLanguage();
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
@@ -64,7 +66,7 @@ export function ProjectDetailActions({
     <div className="flex flex-col items-stretch sm:items-end gap-2">
       <div className="flex flex-wrap items-center gap-2">
         <select
-          aria-label="Change project status"
+          aria-label={t("Change project status", "تغيير حالة المشروع")}
           disabled={isUpdatingStatus}
           value={project.status}
           onChange={(e) => handleStatusChange(e.target.value as ProjectStatus)}
@@ -72,7 +74,7 @@ export function ProjectDetailActions({
         >
           {PROJECT_STATUSES.map((s) => (
             <option key={s} value={s}>
-              {PROJECT_STATUS_META[s].label}
+              {message(PROJECT_STATUS_META[s].label)}
             </option>
           ))}
         </select>
@@ -84,7 +86,7 @@ export function ProjectDetailActions({
           onClick={() => setEditOpen(true)}
           leftIcon={<Pencil className="h-3.5 w-3.5" aria-hidden="true" />}
         >
-          Edit
+          {t("Edit", "تعديل")}
         </Button>
 
         <Button
@@ -94,7 +96,7 @@ export function ProjectDetailActions({
           onClick={() => setDeleteOpen(true)}
           leftIcon={<Trash2 className="h-3.5 w-3.5" aria-hidden="true" />}
         >
-          Delete
+          {t("Delete", "حذف")}
         </Button>
       </div>
 
@@ -107,7 +109,7 @@ export function ProjectDetailActions({
               : "text-xs text-emerald-600 dark:text-emerald-400"
           }
         >
-          {feedback.text}
+          {message(feedback.text)}
         </p>
       )}
 

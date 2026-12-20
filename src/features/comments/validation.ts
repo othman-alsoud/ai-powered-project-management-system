@@ -59,7 +59,7 @@ export function commentFieldErrorsFromZod(
   return fieldErrors;
 }
 
-const UTC_COMMENT_TIMESTAMP_FORMATTER = new Intl.DateTimeFormat("en-US", {
+const UTC_COMMENT_OPTIONS: Intl.DateTimeFormatOptions = {
   month: "short",
   day: "numeric",
   year: "numeric",
@@ -68,18 +68,23 @@ const UTC_COMMENT_TIMESTAMP_FORMATTER = new Intl.DateTimeFormat("en-US", {
   hour12: false,
   timeZone: "UTC",
   timeZoneName: "short",
-});
+};
+const UTC_COMMENT_FORMATTERS = {
+  en: new Intl.DateTimeFormat("en-US", UTC_COMMENT_OPTIONS),
+  ar: new Intl.DateTimeFormat("ar", UTC_COMMENT_OPTIONS),
+};
 
 /**
  * Formats a comment timestamp strictly in UTC to remain deterministic across SSR and hydration.
  */
 export function formatUtcCommentTimestamp(
   value: string | Date | null | undefined,
+  locale: "en" | "ar" = "en",
 ): string {
   if (!value) return "—";
   const date = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(date.getTime())) {
     return "—";
   }
-  return UTC_COMMENT_TIMESTAMP_FORMATTER.format(date);
+  return UTC_COMMENT_FORMATTERS[locale].format(date);
 }

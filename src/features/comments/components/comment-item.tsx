@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/features/i18n/language";
 import { useState } from "react";
 import { Pencil, Trash2, User as UserIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -59,6 +60,7 @@ export function CommentItem({
   onCancelDelete,
   onConfirmDelete,
 }: CommentItemProps) {
+  const { locale, t, message } = useLanguage();
   const [draftContent, setDraftContent] = useState(comment.content);
   const [localError, setLocalError] = useState<string | null>(null);
 
@@ -66,7 +68,10 @@ export function CommentItem({
   const allowDelete = canDeleteComment(comment, currentUserId, currentUserRole);
   const displayedEditError = editError ?? localError;
   const trimmedDraft = draftContent.trim();
-  const timestampLabel = formatUtcCommentTimestamp(comment.createdAt);
+  const timestampLabel = formatUtcCommentTimestamp(comment.createdAt, locale);
+  const author = comment.author.id === null
+    ? t("Deleted User", "مستخدم محذوف")
+    : comment.author.name;
 
   function handleBeginEdit() {
     setDraftContent(comment.content);
@@ -101,7 +106,7 @@ export function CommentItem({
 
   return (
     <article
-      aria-label={`Comment by ${comment.author.name}`}
+      aria-label={t(`Comment by ${author}`, `تعليق بقلم ${author}`)}
       className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/80 p-3.5 flex flex-col gap-2.5"
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -110,14 +115,14 @@ export function CommentItem({
             <UserIcon className="h-3.5 w-3.5" aria-hidden="true" />
           </span>
           <span className="text-xs font-semibold text-slate-900 dark:text-slate-100 break-words">
-            {comment.author.name}
+            <bdi>{author}</bdi>
           </span>
           <span className="text-[11px] text-slate-600 dark:text-slate-400">
             {timestampLabel}
           </span>
           {comment.isEdited ? (
             <span className="inline-flex items-center rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-medium text-slate-600 dark:text-slate-300">
-              Edited
+              {t("Edited", "معدّل")}
             </span>
           ) : null}
         </div>
@@ -130,12 +135,12 @@ export function CommentItem({
                 variant="ghost"
                 size="sm"
                 disabled={isMutating}
-                aria-label="Edit comment"
+                aria-label={t("Edit comment", "تعديل التعليق")}
                 onClick={handleBeginEdit}
                 className="min-h-[44px] sm:min-h-[30px] px-2.5 text-xs text-slate-600 dark:text-slate-300"
               >
-                <Pencil className="h-3.5 w-3.5 mr-1" aria-hidden="true" />
-                <span>Edit</span>
+                <Pencil className="h-3.5 w-3.5 me-1" aria-hidden="true" />
+                <span>{t("Edit", "تعديل")}</span>
               </Button>
             ) : null}
             {allowDelete ? (
@@ -144,12 +149,12 @@ export function CommentItem({
                 variant="ghost"
                 size="sm"
                 disabled={isMutating}
-                aria-label="Delete comment"
+                aria-label={t("Delete comment", "حذف التعليق")}
                 onClick={onStartDelete}
                 className="min-h-[44px] sm:min-h-[30px] px-2.5 text-xs text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40"
               >
-                <Trash2 className="h-3.5 w-3.5 mr-1" aria-hidden="true" />
-                <span>Delete</span>
+                <Trash2 className="h-3.5 w-3.5 me-1" aria-hidden="true" />
+                <span>{t("Delete", "حذف")}</span>
               </Button>
             ) : null}
           </div>
@@ -162,10 +167,11 @@ export function CommentItem({
             htmlFor={`edit-comment-${comment.id}`}
             className="text-xs font-medium text-slate-700 dark:text-slate-200"
           >
-            Edit comment
+            {t("Edit comment", "تعديل التعليق")}
           </label>
           <textarea
             id={`edit-comment-${comment.id}`}
+            dir="auto"
             value={draftContent}
             disabled={isMutating}
             rows={3}
@@ -188,17 +194,17 @@ export function CommentItem({
                 role="alert"
                 className="text-xs text-rose-600 dark:text-rose-400"
               >
-                {displayedEditError}
+                {message(displayedEditError)}
               </p>
             ) : (
               <span
                 id={`edit-comment-hint-${comment.id}`}
                 className="text-[11px] text-slate-600 dark:text-slate-400 tabular-nums"
               >
-                {trimmedDraft.length}/{COMMENT_MAX_LENGTH}
+                <bdi dir="ltr">{trimmedDraft.length}/{COMMENT_MAX_LENGTH}</bdi>
               </span>
             )}
-            <div className="flex items-center gap-2 ml-auto">
+            <div className="flex items-center gap-2 ms-auto">
               <Button
                 type="button"
                 variant="outline"
@@ -207,7 +213,7 @@ export function CommentItem({
                 onClick={handleCancelEditClick}
                 className="min-h-[44px] sm:min-h-[32px]"
               >
-                Cancel
+                {t("Cancel", "إلغاء")}
               </Button>
               <Button
                 type="submit"
@@ -215,25 +221,25 @@ export function CommentItem({
                 disabled={isMutating || trimmedDraft.length === 0}
                 className="min-h-[44px] sm:min-h-[32px]"
               >
-                {isMutating ? "Saving…" : "Save"}
+                {isMutating ? t("Saving…", "جارٍ الحفظ…") : t("Save", "حفظ")}
               </Button>
             </div>
           </div>
         </form>
       ) : (
         <p className="text-sm text-slate-700 dark:text-slate-300 whitespace-pre-wrap break-words leading-relaxed">
-          {comment.content}
+          <bdi>{comment.content}</bdi>
         </p>
       )}
 
       {isConfirmingDelete ? (
         <div
           role="region"
-          aria-label="Delete comment confirmation"
+          aria-label={t("Delete comment confirmation", "تأكيد حذف التعليق")}
           className="rounded-md border border-rose-200 dark:border-rose-900 bg-rose-50/70 dark:bg-rose-950/30 px-3 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
         >
           <p className="text-xs text-rose-800 dark:text-rose-200">
-            Delete this comment? This cannot be undone.
+            {t("Delete this comment? This cannot be undone.", "هل تريد حذف هذا التعليق؟ لا يمكن التراجع عن هذا الإجراء.")}
           </p>
           <div className="flex items-center gap-2 shrink-0">
             <Button
@@ -244,18 +250,18 @@ export function CommentItem({
               onClick={onCancelDelete}
               className="min-h-[44px] sm:min-h-[32px]"
             >
-              Cancel
+              {t("Cancel", "إلغاء")}
             </Button>
             <Button
               type="button"
               variant="destructive"
               size="sm"
               disabled={isMutating}
-              aria-label="Confirm delete comment"
+              aria-label={t("Confirm delete comment", "تأكيد حذف التعليق")}
               onClick={() => void onConfirmDelete()}
               className="min-h-[44px] sm:min-h-[32px]"
             >
-              {isMutating ? "Deleting…" : "Delete"}
+              {isMutating ? t("Deleting…", "جارٍ الحذف…") : t("Delete", "حذف")}
             </Button>
           </div>
         </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/features/i18n/language";
 import { useId, useMemo, useRef, useState } from "react";
 import {
   DndContext,
@@ -127,6 +128,23 @@ export function handleKanbanDragEnd(params: {
   return true;
 }
 
+export function nextKanbanTab(
+  index: number,
+  key: string,
+  isRtl: boolean,
+): TaskStatusValue | null {
+  const length = TASK_STATUS_VALUES.length;
+  if (key === "Home") return TASK_STATUS_VALUES[0];
+  if (key === "End") return TASK_STATUS_VALUES[length - 1]!;
+  if (key === "ArrowDown" || key === (isRtl ? "ArrowLeft" : "ArrowRight")) {
+    return TASK_STATUS_VALUES[(index + 1) % length]!;
+  }
+  if (key === "ArrowUp" || key === (isRtl ? "ArrowRight" : "ArrowLeft")) {
+    return TASK_STATUS_VALUES[(index - 1 + length) % length]!;
+  }
+  return null;
+}
+
 interface MobileStatusTabProps {
   status: TaskStatusValue;
   count: number;
@@ -146,6 +164,7 @@ function MobileStatusTab({
   onKeyDown,
   buttonRef,
 }: MobileStatusTabProps) {
+  const { message } = useLanguage();
   const { setNodeRef, isOver } = useDroppable({
     id: makeKanbanTabDroppableId(status),
     data: { status },
@@ -180,7 +199,7 @@ function MobileStatusTab({
           aria-hidden="true"
           className={`h-2 w-2 rounded-full shrink-0 ${MOBILE_TAB_DOT_STYLES[status]}`}
         />
-        <span className="truncate">{TASK_STATUS_LABELS[status]}</span>
+        <span className="text-start">{message(TASK_STATUS_LABELS[status])}</span>
       </span>
       <span className="font-mono text-[11px] tabular-nums shrink-0">
         {count}
@@ -216,6 +235,7 @@ export function TaskKanbanBoard({
   onMoveTaskStatus,
   onQuickCreate,
 }: TaskKanbanBoardProps) {
+  const { t, message, isArabic } = useLanguage();
   const dndContextId = useId();
   const [activeMobileStatus, setActiveMobileStatus] =
     useState<TaskStatusValue>("TODO");
@@ -226,21 +246,9 @@ export function TaskKanbanBoard({
     event: React.KeyboardEvent<HTMLButtonElement>,
     index: number,
   ) {
-    let nextIndex: number | null = null;
-    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
-      nextIndex = (index + 1) % TASK_STATUS_VALUES.length;
-    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
-      nextIndex =
-        (index - 1 + TASK_STATUS_VALUES.length) % TASK_STATUS_VALUES.length;
-    } else if (event.key === "Home") {
-      nextIndex = 0;
-    } else if (event.key === "End") {
-      nextIndex = TASK_STATUS_VALUES.length - 1;
-    }
-
-    if (nextIndex !== null) {
+    const nextStatus = nextKanbanTab(index, event.key, isArabic);
+    if (nextStatus !== null) {
       event.preventDefault();
-      const nextStatus = TASK_STATUS_VALUES[nextIndex]!;
       setActiveMobileStatus(nextStatus);
       mobileTabRefs.current[nextStatus]?.focus();
     }
@@ -296,12 +304,12 @@ export function TaskKanbanBoard({
 
   function getTaskTitleForAnnouncement(id: string | number): string {
     const task = tasks.find((item) => item.id === String(id));
-    return task ? task.title : "task";
+    return task ? task.title : t("task", "المهمة");
   }
 
   function getOverLabelForAnnouncement(id: string | number | undefined): string {
     const target = resolveDragDropTargetStatus(id, tasks);
-    return target ? TASK_STATUS_LABELS[target] : "column";
+    return target ? message(TASK_STATUS_LABELS[target]) : t("column", "العمود");
   }
 
   return (
@@ -313,22 +321,34 @@ export function TaskKanbanBoard({
       onDragEnd={handleDragEnd}
       onDragCancel={handleDragCancel}
       accessibility={{
+        screenReaderInstructions: {
+          draggable: t(
+            "Press Space to pick up a task. Use the arrow keys to move it, Space to drop it or Escape to cancel.",
+            "اضغط مفتاح المسافة لحمل المهمة، ثم استخدم الأسهم لنقلها. اضغط المسافة لإفلاتها أو مفتاح الهروب للإلغاء.",
+          ),
+        },
         announcements: {
           onDragStart({ active }) {
-            return `Picked up ${getTaskTitleForAnnouncement(active.id)}.`;
+            const title = getTaskTitleForAnnouncement(active.id);
+            return t(`Picked up ${title}.`, `بدأ سحب «${title}».`);
           },
           onDragOver({ active, over }) {
             if (!over) return undefined;
-            return `${getTaskTitleForAnnouncement(active.id)} is over ${getOverLabelForAnnouncement(over.id)}.`;
+            const title = getTaskTitleForAnnouncement(active.id);
+            const column = getOverLabelForAnnouncement(over.id);
+            return t(`${title} is over ${column}.`, `«${title}» فوق عمود «${column}».`);
           },
           onDragEnd({ active, over }) {
+            const title = getTaskTitleForAnnouncement(active.id);
             if (!over) {
-              return `Dropped ${getTaskTitleForAnnouncement(active.id)}.`;
+              return t(`Dropped ${title}.`, `أُفلتت «${title}».`);
             }
-            return `Moved ${getTaskTitleForAnnouncement(active.id)} to ${getOverLabelForAnnouncement(over.id)}.`;
+            const column = getOverLabelForAnnouncement(over.id);
+            return t(`Moved ${title} to ${column}.`, `نُقلت «${title}» إلى «${column}».`);
           },
           onDragCancel({ active }) {
-            return `Cancelled moving ${getTaskTitleForAnnouncement(active.id)}.`;
+            const title = getTaskTitleForAnnouncement(active.id);
+            return t(`Cancelled moving ${title}.`, `أُلغي نقل «${title}».`);
           },
         },
       }}
@@ -337,7 +357,7 @@ export function TaskKanbanBoard({
       <div className="md:hidden flex flex-col gap-3 w-full min-w-0">
         <div
           role="tablist"
-          aria-label="Task status columns"
+          aria-label={t("Task status columns", "أعمدة حالات المهام")}
           className="grid grid-cols-2 gap-2 w-full min-w-0"
         >
           {TASK_STATUS_VALUES.map((status, index) => (

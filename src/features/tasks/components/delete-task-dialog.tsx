@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/features/i18n/language";
 import { useRef, useState, useTransition } from "react";
 import { AlertTriangle, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -55,6 +56,7 @@ function DeleteTaskDialogBody({
   onClose: () => void;
   onSuccess: (message: string) => void;
 }) {
+  const { t, message } = useLanguage();
   const cancelButtonRef = useRef<HTMLButtonElement>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -67,7 +69,7 @@ function DeleteTaskDialogBody({
         setErrorMessage(result.error);
         return;
       }
-      onSuccess(`Deleted task "${task.title}".`);
+      onSuccess(t(`Deleted task "${task.title}".`, `تم حذف المهمة «${task.title}».`));
       onClose();
     });
   }
@@ -92,14 +94,14 @@ function DeleteTaskDialogBody({
             id="delete-task-dialog-title"
             className="text-base font-semibold text-slate-900 dark:text-slate-100"
           >
-            Delete Task
+            {t("Delete Task", "حذف المهمة")}
           </h2>
         </div>
         <button
           type="button"
           onClick={() => attemptCloseDeleteTaskDialog(isPending, onClose)}
           disabled={isPending}
-          aria-label="Close dialog"
+          aria-label={t("Close dialog", "إغلاق النافذة")}
           className="inline-flex min-h-[44px] min-w-[44px] md:min-h-[36px] md:min-w-[36px] items-center justify-center rounded-lg p-1.5 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 disabled:opacity-50"
         >
           <X className="h-4 w-4" aria-hidden="true" />
@@ -112,17 +114,19 @@ function DeleteTaskDialogBody({
             role="alert"
             className="rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/50 px-3.5 py-2.5 text-xs text-rose-700 dark:text-rose-300"
           >
-            {errorMessage}
+            {message(errorMessage)}
           </div>
         ) : null}
 
         <p className="text-sm text-slate-600 dark:text-slate-300">
-          Are you sure you want to delete{" "}
+          {t("Are you sure you want to delete", "هل تريد بالتأكيد حذف المهمة")}{" "}
           <span className="font-semibold text-slate-900 dark:text-slate-100">
-            {task.title}
+            <bdi>{task.title}</bdi>
           </span>
-          ? This removes the task from active team and project views while
-          preserving audit history.
+          {t(
+            "? This removes the task from active team and project views while preserving audit history.",
+            "؟ ستختفي المهمة من قوائم الفريق والمشروع النشطة مع الاحتفاظ بسجل التدقيق.",
+          )}
         </p>
 
         <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 pt-2">
@@ -133,7 +137,7 @@ function DeleteTaskDialogBody({
             onClick={() => attemptCloseDeleteTaskDialog(isPending, onClose)}
             disabled={isPending}
           >
-            Cancel
+            {t("Cancel", "إلغاء")}
           </Button>
           <Button
             type="button"
@@ -141,7 +145,7 @@ function DeleteTaskDialogBody({
             onClick={handleDelete}
             isLoading={isPending}
           >
-            Delete Task
+            {t("Delete Task", "حذف المهمة")}
           </Button>
         </div>
       </div>

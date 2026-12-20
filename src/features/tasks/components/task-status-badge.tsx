@@ -1,3 +1,6 @@
+"use client";
+
+import { useLanguage } from "@/features/i18n/language";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
 import {
   TASK_STATUS_LABELS,
@@ -24,6 +27,7 @@ export function TaskStatusBadge({
   size = "sm",
   className,
 }: TaskStatusBadgeProps) {
+  const { message } = useLanguage();
   return (
     <Badge
       variant={STATUS_VARIANT_MAP[status]}
@@ -31,7 +35,7 @@ export function TaskStatusBadge({
       dot
       className={className}
     >
-      {TASK_STATUS_LABELS[status]}
+      {message(TASK_STATUS_LABELS[status])}
     </Badge>
   );
 }

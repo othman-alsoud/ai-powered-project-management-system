@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/features/i18n/language";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -80,15 +81,21 @@ export function scheduleToastTimer(
   timeoutRef.current = timerId;
 }
 
-function formatTimeline(startDate: Date | null, endDate: Date | null): string {
-  const start = formatUtcDateLabel(startDate);
-  const end = formatUtcDateLabel(endDate);
+const ARABIC_SORT_LABELS: Record<ProjectSortField, string> = {
+  createdAt: "تاريخ الإنشاء",
+  endDate: "تاريخ الانتهاء المستهدف",
+  name: "الاسم",
+};
+
+function formatTimeline(startDate: Date | null, endDate: Date | null, locale: "en" | "ar"): string {
+  const start = formatUtcDateLabel(startDate, locale);
+  const end = formatUtcDateLabel(endDate, locale);
   if (start && end) {
     return start === end ? start : `${start} – ${end}`;
   }
-  if (end) return `Due ${end}`;
-  if (start) return `Starts ${start}`;
-  return "No dates set";
+  if (end) return locale === "ar" ? `ينتهي في ${end}` : `Due ${end}`;
+  if (start) return locale === "ar" ? `يبدأ في ${start}` : `Starts ${start}`;
+  return locale === "ar" ? "لم تُحدّد تواريخ" : "No dates set";
 }
 
 export function ProjectsManager({
@@ -97,6 +104,7 @@ export function ProjectsManager({
   currentUserRole,
   query = { sort: "createdAt", dir: "desc" },
 }: ProjectsManagerProps) {
+  const { locale, t, message } = useLanguage();
   const router = useRouter();
   const [createOpen, setCreateOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<ProjectSummary | null>(
@@ -163,27 +171,30 @@ export function ProjectsManager({
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center gap-2">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Workspace
+              {t("Workspace", "مساحة العمل")}
             </span>
             <span className="text-xs text-slate-400">/</span>
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Projects
+              {t("Projects", "المشاريع")}
             </span>
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-            Projects
+            {t("Projects", "المشاريع")}
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            {projects.length === 1
-              ? "1 active project in this workspace."
-              : `${projects.length} active projects in this workspace.`}
+            {t(
+              projects.length === 1
+                ? "1 active project in this workspace."
+                : `${projects.length} active projects in this workspace.`,
+              `عدد المشاريع النشطة في مساحة العمل: ${projects.length}`,
+            )}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <div className="flex items-center gap-1.5">
+          <div className="flex min-w-0 items-center gap-1.5">
             <select
-              aria-label="Sort projects by"
+              aria-label={t("Sort projects by", "ترتيب المشاريع حسب")}
               value={query.sort}
               onChange={(event) => {
                 const nextSort = event.target.value as ProjectSortField;
@@ -195,11 +206,11 @@ export function ProjectsManager({
                       : "desc",
                 });
               }}
-              className="h-11 md:h-9 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-700/30 focus:border-teal-700 dark:focus:ring-teal-400/30 dark:focus:border-teal-400"
+              className="h-11 min-w-0 md:h-9 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 text-xs font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-700/30 focus:border-teal-700 dark:focus:ring-teal-400/30 dark:focus:border-teal-400"
             >
               {PROJECT_SORT_FIELDS.map((field) => (
                 <option key={field} value={field}>
-                  Sort: {PROJECT_SORT_LABELS[field]}
+                  {t(`Sort: ${PROJECT_SORT_LABELS[field]}`, `ترتيب حسب ${ARABIC_SORT_LABELS[field]}`)}
                 </option>
               ))}
             </select>
@@ -219,9 +230,12 @@ export function ProjectsManager({
               ) : (
                 <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
               )}
-              <span>{query.dir === "asc" ? "Asc" : "Desc"}</span>
+              <span>{query.dir === "asc" ? t("Asc", "تصاعدي") : t("Desc", "تنازلي")}</span>
               <span className="sr-only">
-                {` (${query.dir === "asc" ? "Ascending" : "Descending"} — toggle project sort direction)`}
+                {t(
+                  ` (${query.dir === "asc" ? "Ascending" : "Descending"} — toggle project sort direction)`,
+                  " (تبديل اتجاه ترتيب المشاريع)",
+                )}
               </span>
             </button>
           </div>
@@ -234,7 +248,7 @@ export function ProjectsManager({
               onClick={() => setCreateOpen(true)}
               leftIcon={<Plus className="h-4 w-4" />}
             >
-              New Project
+              {t("New Project", "مشروع جديد")}
             </Button>
           )}
         </div>
@@ -245,7 +259,7 @@ export function ProjectsManager({
           role="status"
           className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs font-medium text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300"
         >
-          {successMessage}
+          {message(successMessage)}
         </div>
       )}
 
@@ -256,12 +270,12 @@ export function ProjectsManager({
             <FolderKanban className="h-6 w-6" />
           </div>
           <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-            No projects yet
+            {t("No projects yet", "لا توجد مشاريع بعد")}
           </h2>
           <p className="max-w-sm text-xs text-slate-500 dark:text-slate-400">
             {canManage
-              ? "Create a project to organize deliverables, track status, and set target dates."
-              : "A workspace owner or manager has not created any projects yet."}
+              ? t("Create a project to organize deliverables, track status, and set target dates.", "أنشئ مشروعًا لتنظيم العمل ومتابعة التقدم وتحديد مواعيد التسليم.")
+              : t("A workspace owner or manager has not created any projects yet.", "لم ينشئ مالك مساحة العمل أو مديرها أي مشاريع بعد.")}
           </p>
           {canManage && (
             <Button
@@ -272,7 +286,7 @@ export function ProjectsManager({
               onClick={() => setCreateOpen(true)}
               leftIcon={<Plus className="h-3.5 w-3.5" />}
             >
-              Create Project
+              {t("Create Project", "إنشاء مشروع")}
             </Button>
           )}
         </Card>
@@ -293,7 +307,7 @@ export function ProjectsManager({
                             : "descending"
                           : "none"
                       }
-                      className="px-5 py-3 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider"
+                      className="px-5 py-3 text-start text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider"
                     >
                       <button
                         type="button"
@@ -304,21 +318,21 @@ export function ProjectsManager({
                             : ""
                         }`}
                       >
-                        <span>Project</span>
+                        <span>{t("Project", "المشروع")}</span>
                         {renderSortIcon("name")}
                       </button>
                     </th>
                     <th
                       scope="col"
-                      className="px-5 py-3 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider"
+                      className="px-5 py-3 text-start text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider"
                     >
-                      Status
+                      {t("Status", "الحالة")}
                     </th>
                     <th
                       scope="col"
-                      className="px-5 py-3 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider"
+                      className="px-5 py-3 text-start text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider"
                     >
-                      Tasks
+                      {t("Tasks", "المهام")}
                     </th>
                     <th
                       scope="col"
@@ -329,7 +343,7 @@ export function ProjectsManager({
                             : "descending"
                           : "none"
                       }
-                      className="px-5 py-3 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider"
+                      className="px-5 py-3 text-start text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider"
                     >
                       <button
                         type="button"
@@ -340,22 +354,22 @@ export function ProjectsManager({
                             : ""
                         }`}
                       >
-                        <span>Timeline</span>
+                        <span>{t("Timeline", "الجدول الزمني")}</span>
                         {renderSortIcon("endDate")}
                       </button>
                     </th>
                     <th
                       scope="col"
-                      className="px-5 py-3 text-left text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider"
+                      className="px-5 py-3 text-start text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider"
                     >
-                      Created By
+                      {t("Created By", "أنشأه")}
                     </th>
                     {canManage && (
                       <th
                         scope="col"
-                        className="px-5 py-3 text-right text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider"
+                        className="px-5 py-3 text-end text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider"
                       >
-                        Actions
+                        {t("Actions", "الإجراءات")}
                       </th>
                     )}
                   </tr>
@@ -371,7 +385,7 @@ export function ProjectsManager({
                           href={`/teams/${teamId}/projects/${project.id}`}
                           className="block truncate font-medium text-slate-900 dark:text-slate-100 hover:text-teal-600 dark:hover:text-teal-400 transition-colors"
                         >
-                          {project.name}
+                          <bdi>{project.name}</bdi>
                         </Link>
                       </td>
                       <td className="px-5 py-3.5 whitespace-nowrap">
@@ -381,34 +395,34 @@ export function ProjectsManager({
                         {project.taskCount}
                       </td>
                       <td className="px-5 py-3.5 whitespace-nowrap text-xs text-slate-600 dark:text-slate-300">
-                        {formatTimeline(project.startDate, project.endDate)}
+                        {formatTimeline(project.startDate, project.endDate, locale)}
                       </td>
                       <td className="px-5 py-3.5 whitespace-nowrap text-xs text-slate-600 dark:text-slate-300">
-                        {project.createdBy.name}
+                        <bdi>{project.createdBy.name}</bdi>
                       </td>
                       {canManage && (
-                        <td className="px-5 py-3.5 whitespace-nowrap text-right">
+                        <td className="px-5 py-3.5 whitespace-nowrap text-end">
                           <div className="inline-flex items-center justify-end gap-2">
                             <Button
                               type="button"
                               variant="ghost"
                               size="sm"
-                              aria-label={`Edit project ${project.name}`}
+                              aria-label={t(`Edit project ${project.name}`, `تعديل المشروع ${project.name}`)}
                               onClick={() => setEditingProject(project)}
                               leftIcon={<Pencil className="h-3.5 w-3.5" />}
                             >
-                              Edit
+                              {t("Edit", "تعديل")}
                             </Button>
                             <Button
                               type="button"
                               variant="ghost"
                               size="sm"
-                              aria-label={`Delete project ${project.name}`}
+                              aria-label={t(`Delete project ${project.name}`, `حذف المشروع ${project.name}`)}
                               onClick={() => setDeletingProject(project)}
                               className="text-red-600 hover:text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/50"
                               leftIcon={<Trash2 className="h-3.5 w-3.5" />}
                             >
-                              Delete
+                              {t("Delete", "حذف")}
                             </Button>
                           </div>
                         </td>
@@ -429,7 +443,7 @@ export function ProjectsManager({
                     href={`/teams/${teamId}/projects/${project.id}`}
                     className="text-sm font-semibold text-slate-900 dark:text-slate-100 hover:text-teal-600 dark:hover:text-teal-400 transition-colors break-words"
                   >
-                    {project.name}
+                    <bdi>{project.name}</bdi>
                   </Link>
                   <ProjectStatusBadge status={project.status} />
                 </div>
@@ -437,12 +451,12 @@ export function ProjectsManager({
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-500 dark:text-slate-400">
                   <span className="inline-flex items-center gap-1">
                     <Calendar className="h-3.5 w-3.5 shrink-0" />
-                    <span>{formatTimeline(project.startDate, project.endDate)}</span>
+                    <span>{formatTimeline(project.startDate, project.endDate, locale)}</span>
                   </span>
                   <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:text-slate-300 tabular-nums">
-                    {project.taskCount} {project.taskCount === 1 ? "task" : "tasks"}
+                    {t(`${project.taskCount} ${project.taskCount === 1 ? "task" : "tasks"}`, `المهام: ${project.taskCount}`)}
                   </span>
-                  <span>By {project.createdBy.name}</span>
+                  <span>{t("By", "بواسطة")} <bdi>{project.createdBy.name}</bdi></span>
                 </div>
 
                 {canManage && (
@@ -451,22 +465,22 @@ export function ProjectsManager({
                       type="button"
                       variant="outline"
                       size="sm"
-                      aria-label={`Edit project ${project.name}`}
+                      aria-label={t(`Edit project ${project.name}`, `تعديل المشروع ${project.name}`)}
                       onClick={() => setEditingProject(project)}
                       leftIcon={<Pencil className="h-3.5 w-3.5" />}
                     >
-                      Edit
+                      {t("Edit", "تعديل")}
                     </Button>
                     <Button
                       type="button"
                       variant="outline"
                       size="sm"
-                      aria-label={`Delete project ${project.name}`}
+                      aria-label={t(`Delete project ${project.name}`, `حذف المشروع ${project.name}`)}
                       onClick={() => setDeletingProject(project)}
                       className="text-red-600 border-red-200 hover:bg-red-50 dark:border-red-900/60 dark:text-red-400 dark:hover:bg-red-950/50"
                       leftIcon={<Trash2 className="h-3.5 w-3.5" />}
                     >
-                      Delete
+                      {t("Delete", "حذف")}
                     </Button>
                   </div>
                 )}
