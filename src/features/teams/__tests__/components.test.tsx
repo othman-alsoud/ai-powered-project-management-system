@@ -1,6 +1,8 @@
 import { describe, it, expect, vi } from "vitest";
 import React from "react";
 import { renderToString } from "react-dom/server";
+import { LanguageProvider } from "@/features/i18n/language";
+import { TeamsOnboarding } from "../components/teams-onboarding";
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {},
@@ -71,6 +73,48 @@ const mockMembers: TeamMemberSummary[] = [
     joinedAt: new Date("2026-01-03T00:00:00Z"),
   },
 ];
+
+describe("Arabic workspace controls", () => {
+  it("shows the language control on onboarding and the workspace alongside scoped navigation", () => {
+    const user = mockMembers[0]!;
+    const html = renderToString(
+      <LanguageProvider locale="ar">
+        <TeamsOnboarding userId={user.userId} userName={user.name} />
+        <WorkspaceSidebar
+          currentTeam={{ id: "team-123", name: "Core Engineering" }}
+          currentRole="OWNER"
+          userTeams={[]}
+          currentUser={{ ...user, id: user.userId }}
+        />
+      </LanguageProvider>,
+    );
+    expect(html).toContain("اسم مساحة العمل");
+    expect(html).toContain("لوحة التحكم");
+    expect(html).toContain("الإشعارات");
+    expect(html).toContain("فتح قائمة مساحة العمل");
+    expect(html).toContain('href="/teams/team-123/activity"');
+    expect(html.match(/aria-label="English — التبديل إلى الإنجليزية"/g)?.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("localizes membership dialogs and controls while preserving names, email and role values", () => {
+    const html = renderToString(
+      <LanguageProvider locale="ar">
+        <TeamMembersList teamId="team-123" members={mockMembers} currentUserRole="OWNER" currentUserId="user-1" />
+        <AddMemberDialog open onOpenChange={vi.fn()} teamId="team-123" />
+        <TransferOwnershipDialog open onOpenChange={vi.fn()} teamId="team-123" members={mockMembers} currentUserId="user-1" />
+      </LanguageProvider>,
+    );
+    expect(html).toContain("مالك مساحة العمل");
+    expect(html).toContain("تغيير دور");
+    expect(html).toContain("Bob Manager");
+    expect(html).toContain("bob@example.com");
+    expect(html).toContain('dir="ltr"');
+    expect(html).toContain('value="MANAGER"');
+    expect(html).toContain("إضافة عضو");
+    expect(html).toContain("تأكيد النقل");
+    expect(html).not.toContain("Change role for");
+  });
+});
 
 describe("TeamMembersList UI Component", () => {
   it("renders member rows with names, emails, and roles", () => {
@@ -255,6 +299,7 @@ describe("WorkspaceSidebar UI Component", () => {
     expect(html).toContain('href="/teams/team-123/activity"');
     expect(html).toContain("Activity");
     expect(html).toContain("Notifications, 0 unread");
+    expect(html).toContain('aria-label="Theme preference"');
   });
 
   it("renders NotificationBell badge with 9+ cap across desktop footer and mobile header when unread count >= 10", () => {

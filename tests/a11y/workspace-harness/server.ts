@@ -2,6 +2,8 @@ import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import * as esbuild from "esbuild";
+import { LANGUAGE_INIT_SCRIPT } from "@/features/i18n/locale";
+import { THEME_INIT_SCRIPT } from "@/features/theme/theme";
 
 const REPO_ROOT = process.cwd();
 const HARNESS_DIR = path.join(REPO_ROOT, "tests", "a11y", "workspace-harness");
@@ -95,6 +97,8 @@ export async function startWorkspaceHarnessServer(): Promise<HarnessServerHandle
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script id="theme-init">${THEME_INIT_SCRIPT}</script>
+    <script id="language-init">${LANGUAGE_INIT_SCRIPT}</script>
     <title>Polaris Workspace Accessibility Harness</title>
     <link rel="stylesheet" href="/styles.css" />
   </head>

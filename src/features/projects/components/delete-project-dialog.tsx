@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/features/i18n/language";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, X } from "lucide-react";
@@ -37,6 +38,7 @@ function DeleteProjectDialogContent({
 }: Omit<DeleteProjectDialogProps, "open" | "project"> & {
   project: ProjectSummary;
 }) {
+  const { t, message } = useLanguage();
   const router = useRouter();
   const isSubmittingRef = useRef(false);
   const cancelButtonRef = useRef<HTMLButtonElement>(null);
@@ -107,10 +109,10 @@ function DeleteProjectDialogContent({
                 id="delete-project-dialog-title"
                 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100"
               >
-                Delete Project
+                {t("Delete Project", "حذف المشروع")}
               </h2>
               <p className="text-xs text-slate-600 dark:text-slate-400">
-                Remove this project from active workspace views.
+                {t("Remove this project from active workspace views.", "إزالة المشروع من قوائم المشاريع النشطة.")}
               </p>
             </div>
           </div>
@@ -119,7 +121,7 @@ function DeleteProjectDialogContent({
             type="button"
             onClick={handleClose}
             disabled={isSubmitting}
-            aria-label="Close dialog"
+            aria-label={t("Close dialog", "إغلاق النافذة")}
             className="inline-flex min-h-[44px] min-w-[44px] md:min-h-[36px] md:min-w-[36px] items-center justify-center rounded-lg p-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 transition-colors cursor-pointer disabled:opacity-50"
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -127,12 +129,14 @@ function DeleteProjectDialogContent({
         </div>
 
         <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-          Are you sure you want to delete{" "}
+          {t("Are you sure you want to delete", "هل تريد بالتأكيد حذف المشروع")}{" "}
           <span className="font-semibold text-slate-900 dark:text-slate-100">
-            {project.name}
+            <bdi>{project.name}</bdi>
           </span>
-          ? It will be hidden from active project lists while preserving historical
-          activity logs.
+          {t(
+            "? It will be hidden from active project lists while preserving historical activity logs.",
+            "؟ سيختفي من قوائم المشاريع النشطة مع الاحتفاظ بسجل النشاط.",
+          )}
         </p>
 
         {error && (
@@ -140,7 +144,7 @@ function DeleteProjectDialogContent({
             role="alert"
             className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/60 dark:text-red-300"
           >
-            {error}
+            {message(error)}
           </div>
         )}
 
@@ -152,7 +156,7 @@ function DeleteProjectDialogContent({
             onClick={handleClose}
             disabled={isSubmitting}
           >
-            Cancel
+            {t("Cancel", "إلغاء")}
           </Button>
           <Button
             type="button"
@@ -160,7 +164,7 @@ function DeleteProjectDialogContent({
             onClick={handleConfirmDelete}
             isLoading={isSubmitting}
           >
-            Delete Project
+            {t("Delete Project", "حذف المشروع")}
           </Button>
         </div>
       </div>

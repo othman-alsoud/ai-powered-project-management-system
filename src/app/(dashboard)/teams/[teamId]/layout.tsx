@@ -1,5 +1,8 @@
 import { getUnreadNotificationCount } from "@/features/notifications/server";
 import { requireTeamMember, getUserTeams } from "@/features/teams/server";
+import { WorkspaceAssistant } from "@/features/assistant/workspace-assistant";
+import { publicText } from "@/features/assistant/prompts";
+import { getTaskFormOptions } from "@/features/tasks/server";
 import { WorkspaceSidebar } from "@/features/teams/components/sidebar";
 
 export const instant = false;
@@ -14,13 +17,19 @@ export default async function TeamWorkspaceLayout(props: TeamWorkspaceLayoutProp
 
   // Authoritative server-side tenant boundary check: triggers notFound() if unauthorized
   const { user, team, role } = await requireTeamMember(teamId);
-  const [userTeams, initialUnreadNotificationsCount] = await Promise.all([
+  const [userTeams, initialUnreadNotificationsCount, formOptions] = await Promise.all([
     getUserTeams(user.id),
     getUnreadNotificationCount(user.id),
+    role === "MEMBER" ? null : getTaskFormOptions(teamId, { includeProjects: true }),
   ]);
 
   return (
     <div className="flex min-h-screen w-full flex-col md:h-screen md:flex-row md:overflow-hidden bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+      <WorkspaceAssistant key={`${teamId}:${user.id}:${role}`} teamId={teamId} name={user.name && publicText(user.name)} role={role}
+        options={formOptions && {
+          projects: formOptions.projects.map(p => ({ ...p, name: publicText(p.name) })),
+          members: formOptions.members.map(({ id, name, role }) => ({ id, name: name && publicText(name), role })),
+        }} />
       <WorkspaceSidebar
         currentTeam={{ id: team.id, name: team.name }}
         currentRole={role}

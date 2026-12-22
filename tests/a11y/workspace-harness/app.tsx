@@ -1,4 +1,6 @@
 import React from "react";
+import { LanguageProvider, LanguageToggle, T } from "@/features/i18n/language";
+import { ThemeSegmentedControl } from "@/features/theme/components/theme-toggle";
 import Link from "next/link";
 import { createRoot } from "react-dom/client";
 import { ArrowLeft, Mail, ShieldCheck, User as UserIcon } from "lucide-react";
@@ -188,7 +190,7 @@ function HarnessRoot() {
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-lg focus:bg-teal-700 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-white"
       >
-        Skip to main content
+        <T en="Skip to main content" ar="تخطَّ إلى المحتوى الرئيسي" />
       </a>
 
       {view === "onboarding" ? (
@@ -196,14 +198,15 @@ function HarnessRoot() {
       ) : view === "account" ? (
         <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
           <header className="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
-            <div className="mx-auto flex h-14 max-w-4xl items-center justify-between px-4 sm:px-6 lg:px-8">
+            <div className="mx-auto flex min-h-14 max-w-4xl flex-wrap items-center justify-between gap-2 py-1 px-4 sm:px-6 lg:px-8">
               <Logo size="sm" href="/teams" />
+              <LanguageToggle className="ms-auto max-sm:[&>span]:sr-only" />
               <Link
                 href="/teams"
                 className="inline-flex min-h-[44px] md:min-h-0 items-center gap-1.5 rounded-md px-1 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 transition-colors"
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Back to Workspaces</span>
+                <span><T en="Back to Workspaces" ar="العودة إلى مساحات العمل" /></span>
               </Link>
             </div>
           </header>
@@ -214,27 +217,27 @@ function HarnessRoot() {
             <div className="flex flex-col gap-2 border-b border-slate-200 dark:border-slate-800 pb-6">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-                  Account
+                  <T en="Account" ar="الحساب" />
                 </span>
                 <span aria-hidden="true" className="text-xs text-slate-500 dark:text-slate-400">
                   /
                 </span>
                 <Badge variant="teal" size="sm">
-                  Active
+                  <T en="Active" ar="نشط" />
                 </Badge>
               </div>
               <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-                Account Settings
+                <T en="Account Settings" ar="إعدادات الحساب" />
               </h1>
               <p className="text-sm text-slate-600 dark:text-slate-400">
-                Review your account identity and manage permanent account deletion.
+                <T en="Review your account identity and manage permanent account deletion." ar="راجع بيانات حسابك وتحكّم في حذفه نهائيًا." />
               </p>
             </div>
             <Card>
               <CardHeader>
-                <CardTitle as="h2">Profile Summary</CardTitle>
+                <CardTitle as="h2"><T en="Profile Summary" ar="ملخص الملف الشخصي" /></CardTitle>
                 <CardDescription>
-                  Your registered account identity and connected sign-in methods.
+                  <T en="Your registered account identity and connected sign-in methods." ar="بيانات حسابك وطرق تسجيل الدخول المرتبطة به." />
                 </CardDescription>
               </CardHeader>
               <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -242,7 +245,7 @@ function HarnessRoot() {
                   <UserIcon className="h-4 w-4 text-slate-600 dark:text-slate-400 mt-0.5 shrink-0" aria-hidden="true" />
                   <div className="min-w-0">
                     <p className="text-[11px] font-medium uppercase tracking-wider text-slate-600 dark:text-slate-400">
-                      Name
+                      <T en="Name" ar="الاسم" />
                     </p>
                     <p className="mt-0.5 truncate text-sm font-medium text-slate-900 dark:text-slate-100">
                       Alice Owner
@@ -253,7 +256,7 @@ function HarnessRoot() {
                   <Mail className="h-4 w-4 text-slate-600 dark:text-slate-400 mt-0.5 shrink-0" aria-hidden="true" />
                   <div className="min-w-0">
                     <p className="text-[11px] font-medium uppercase tracking-wider text-slate-600 dark:text-slate-400">
-                      Email
+                      <T en="Email" ar="البريد الإلكتروني" />
                     </p>
                     <p className="mt-0.5 truncate text-sm font-medium text-slate-900 dark:text-slate-100">
                       alice@example.com
@@ -264,16 +267,22 @@ function HarnessRoot() {
                   <ShieldCheck className="h-4 w-4 text-slate-600 dark:text-slate-400 mt-0.5 shrink-0" aria-hidden="true" />
                   <div className="min-w-0">
                     <p className="text-[11px] font-medium uppercase tracking-wider text-slate-600 dark:text-slate-400">
-                      Sign-in Method
+                      <T en="Sign-in Method" ar="طريقة تسجيل الدخول" />
                     </p>
                     <div className="mt-1 flex flex-wrap gap-1.5">
                       <Badge variant="slate" size="sm">
-                        Email &amp; Password
+                        <T en="Email &amp; Password" ar="البريد الإلكتروني وكلمة المرور" />
                       </Badge>
                     </div>
                   </div>
                 </div>
               </CardContent>
+            </Card>
+            <Card>
+              <CardHeader>
+                <CardTitle as="h2"><T en="Appearance" ar="المظهر" /></CardTitle>
+              </CardHeader>
+              <CardContent><ThemeSegmentedControl className="max-w-sm" /></CardContent>
             </Card>
             <DeleteAccountSection
               userId="user-1"
@@ -339,10 +348,10 @@ function HarnessRoot() {
                 <div className="flex flex-col gap-6">
                   <div className="border-b border-slate-200 dark:border-slate-800 pb-6">
                     <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-                      Activity
+                      <T en="Activity" ar="النشاط" />
                     </h1>
                     <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                      Audit log of projects, tasks, comments, and membership updates.
+                      <T en="Audit log of projects, tasks, comments, and membership updates." ar="سجل تحديثات المشاريع والمهام والتعليقات والعضوية." />
                     </p>
                   </div>
                   <ActivityTimeline
@@ -360,20 +369,20 @@ function HarnessRoot() {
                   <div className="flex flex-col gap-1.5 border-b border-slate-200 dark:border-slate-800 pb-6">
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-                        Workspace
+                        <T en="Workspace" ar="مساحة العمل" />
                       </span>
                       <span aria-hidden="true" className="text-xs text-slate-500 dark:text-slate-400">
                         /
                       </span>
                       <span className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-                        Settings
+                        <T en="Settings" ar="الإعدادات" />
                       </span>
                     </div>
                     <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-                      Team Settings &amp; Members
+                      <T en="Team Settings &amp; Members" ar="إعدادات الفريق والأعضاء" />
                     </h1>
                     <p className="text-sm text-slate-600 dark:text-slate-400">
-                      Manage workspace members, role assignments, and ownership for Core Engineering.
+                      <T en="Manage workspace members, role assignments, and ownership for Core Engineering." ar="إدارة الأعضاء والأدوار والملكية لفريق Core Engineering." />
                     </p>
                   </div>
                   <TeamMembersManager
@@ -388,10 +397,10 @@ function HarnessRoot() {
                   <div className="flex flex-col gap-4 border-b border-slate-200 dark:border-slate-800 pb-6 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                       <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-                        Dashboard
+                        <T en="Dashboard" ar="لوحة التحكم" />
                       </h1>
                       <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                        Team metrics, active workload, and recent updates.
+                        <T en="Team metrics, active workload, and recent updates." ar="مؤشرات الفريق والمهام الحالية وآخر التحديثات." />
                       </p>
                     </div>
                     <DashboardHeaderActions
@@ -472,5 +481,5 @@ function HarnessRoot() {
 
 const rootEl = document.getElementById("root");
 if (rootEl) {
-  createRoot(rootEl).render(<HarnessRoot />);
+  createRoot(rootEl).render(<LanguageProvider><HarnessRoot /></LanguageProvider>);
 }

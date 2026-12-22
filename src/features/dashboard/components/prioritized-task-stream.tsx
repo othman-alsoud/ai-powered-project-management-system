@@ -1,3 +1,6 @@
+"use client";
+
+import { useLanguage } from "@/features/i18n/language";
 import Link from "next/link";
 import { ArrowRight, FolderKanban, Inbox, ListTodo, User as UserIcon } from "lucide-react";
 import { TaskDueDate } from "@/features/tasks/components/task-due-date";
@@ -21,6 +24,7 @@ export function PrioritizedTaskStream({
   tasks,
   referenceDate,
 }: PrioritizedTaskStreamProps) {
+  const { t } = useLanguage();
   return (
     <section className="lg:col-span-8 flex flex-col rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
       <div className="flex items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 px-5 py-4">
@@ -29,11 +33,11 @@ export function PrioritizedTaskStream({
             <ListTodo className="h-4 w-4" aria-hidden="true" />
           </div>
           <div className="min-w-0">
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
-              Prioritized Task Stream
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+              {t("Prioritized Task Stream", "المهام حسب الأولوية")}
             </h2>
-            <p className="text-xs text-slate-600 dark:text-slate-400 truncate">
-              Top open deliverables sorted by overdue status, due date, and priority
+            <p className="text-xs text-slate-600 dark:text-slate-400">
+              {t("Top open deliverables sorted by overdue status, due date, and priority", "المهام المفتوحة مرتبة حسب التأخير وتاريخ الاستحقاق والأولوية")}
             </p>
           </div>
         </div>
@@ -42,8 +46,8 @@ export function PrioritizedTaskStream({
           href={`/teams/${teamId}/tasks`}
           className="inline-flex min-h-[44px] md:min-h-0 items-center gap-1 text-xs font-medium text-teal-700 dark:text-teal-400 hover:text-teal-800 dark:hover:text-teal-300 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 rounded px-1.5 py-1"
         >
-          <span>View all</span>
-          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>{t("View all", "عرض الكل")}</span>
+          <ArrowRight className="rtl:rotate-180 h-3.5 w-3.5" aria-hidden="true" />
         </Link>
       </div>
 
@@ -53,36 +57,36 @@ export function PrioritizedTaskStream({
             <Inbox className="h-6 w-6 text-teal-700/80 dark:text-teal-400/80" aria-hidden="true" />
           </div>
           <h3 className="text-sm font-medium text-slate-700 dark:text-slate-200">
-            No open tasks
+            {t("No open tasks", "لا توجد مهام مفتوحة")}
           </h3>
           <p className="max-w-sm text-xs text-slate-600 dark:text-slate-400">
-            All open deliverables are completed or no tasks have been created yet.
+            {t("All open deliverables are completed or no tasks have been created yet.", "اكتملت كل المهام أو لم تُنشأ أي مهام بعد.")}
           </p>
         </div>
       ) : (
         <>
           {/* Desktop / Tablet Dense Table (§7.3) */}
           <div className="hidden md:block overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+            <table className="w-full text-start border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-[11px] font-medium uppercase tracking-wider text-slate-600 dark:text-slate-400">
-                  <th scope="col" className="py-2.5 pl-5 pr-3">
-                    Task
+                  <th scope="col" className="py-2.5 ps-5 pe-3">
+                    {t("Task", "المهمة")}
                   </th>
                   <th scope="col" className="py-2.5 px-3">
-                    Status
+                    {t("Status", "الحالة")}
                   </th>
                   <th scope="col" className="py-2.5 px-3">
-                    Project
+                    {t("Project", "المشروع")}
                   </th>
                   <th scope="col" className="py-2.5 px-3">
-                    Priority
+                    {t("Priority", "الأولوية")}
                   </th>
                   <th scope="col" className="py-2.5 px-3">
-                    Due Date
+                    {t("Due Date", "تاريخ الاستحقاق")}
                   </th>
-                  <th scope="col" className="py-2.5 pl-3 pr-5">
-                    Assignee
+                  <th scope="col" className="py-2.5 ps-3 pe-5">
+                    {t("Assignee", "المكلّف")}
                   </th>
                 </tr>
               </thead>
@@ -92,12 +96,12 @@ export function PrioritizedTaskStream({
                     key={task.id}
                     className="hover:bg-slate-50/90 dark:hover:bg-slate-800/30 transition-colors duration-100"
                   >
-                    <td className="py-3 pl-5 pr-3 max-w-[260px]">
+                    <td className="py-3 ps-5 pe-3 max-w-[260px]">
                       <Link
                         href={`/teams/${teamId}/projects/${task.projectId}`}
                         className="font-medium text-slate-900 dark:text-slate-100 hover:text-teal-700 dark:hover:text-teal-400 truncate block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 rounded"
                       >
-                        {task.title}
+                        <bdi>{task.title}</bdi>
                       </Link>
                     </td>
                     <td className="py-3 px-3 whitespace-nowrap">
@@ -109,7 +113,7 @@ export function PrioritizedTaskStream({
                         className="inline-flex items-center gap-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 px-2 py-0.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-teal-600 hover:text-teal-700 dark:hover:text-teal-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 transition-colors max-w-full"
                       >
                         <FolderKanban className="h-3 w-3 shrink-0" aria-hidden="true" />
-                        <span className="truncate">{task.project.name}</span>
+                        <span className="truncate"><bdi>{task.project.name}</bdi></span>
                       </Link>
                     </td>
                     <td className="py-3 px-3 whitespace-nowrap">
@@ -122,7 +126,7 @@ export function PrioritizedTaskStream({
                         referenceDate={referenceDate}
                       />
                     </td>
-                    <td className="py-3 pl-3 pr-5 whitespace-nowrap">
+                    <td className="py-3 ps-3 pe-5 whitespace-nowrap">
                       {task.assignee ? (
                         <div className="flex items-center gap-2">
                           <span
@@ -132,13 +136,13 @@ export function PrioritizedTaskStream({
                             {getInitial(task.assignee.name)}
                           </span>
                           <span className="text-xs text-slate-700 dark:text-slate-300 truncate max-w-[120px]">
-                            {task.assignee.name ?? "Member"}
+                            <bdi>{task.assignee.name ?? t("Member", "عضو")}</bdi>
                           </span>
                         </div>
                       ) : (
                         <span className="inline-flex items-center gap-1 text-xs text-slate-600 dark:text-slate-400">
                           <UserIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Unassigned</span>
+                          <span>{t("Unassigned", "غير مسندة")}</span>
                         </span>
                       )}
                     </td>
@@ -157,7 +161,7 @@ export function PrioritizedTaskStream({
                     href={`/teams/${teamId}/projects/${task.projectId}`}
                     className="text-sm font-medium text-slate-900 dark:text-slate-100 hover:text-teal-700 dark:hover:text-teal-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 rounded-sm line-clamp-2"
                   >
-                    {task.title}
+                    <bdi>{task.title}</bdi>
                   </Link>
                   <TaskPriorityBadge priority={task.priority} className="shrink-0" />
                 </div>
@@ -169,7 +173,7 @@ export function PrioritizedTaskStream({
                     className="inline-flex items-center gap-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 px-2 py-0.5 text-xs font-medium text-slate-700 dark:text-slate-200"
                   >
                     <FolderKanban className="h-3 w-3 shrink-0" aria-hidden="true" />
-                    <span className="truncate max-w-[160px]">{task.project.name}</span>
+                    <span className="truncate max-w-[160px]"><bdi>{task.project.name}</bdi></span>
                   </Link>
                 </div>
 
@@ -180,7 +184,7 @@ export function PrioritizedTaskStream({
                     referenceDate={referenceDate}
                   />
                   <span className="text-slate-600 dark:text-slate-300 truncate max-w-[140px]">
-                    {task.assignee?.name ?? "Unassigned"}
+                    <bdi>{task.assignee?.name ?? t("Unassigned", "غير مسندة")}</bdi>
                   </span>
                 </div>
               </li>

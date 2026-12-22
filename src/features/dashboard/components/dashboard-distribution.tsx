@@ -1,3 +1,6 @@
+"use client";
+
+import { useLanguage } from "@/features/i18n/language";
 import type { TaskPriorityValue, TaskStatusValue } from "@/features/tasks/validation";
 import type { DashboardPriorityItem, DashboardStatusItem } from "../utils";
 
@@ -27,26 +30,27 @@ export function DashboardDistribution({
   priorityBreakdown,
   totalOpenTasksCount,
 }: DashboardDistributionProps) {
+  const { t, message } = useLanguage();
   return (
     <section
-      aria-label="Task breakdown by status and priority"
+      aria-label={t("Task breakdown by status and priority", "توزيع المهام حسب الحالة والأولوية")}
       className="grid grid-cols-1 gap-4 md:grid-cols-2"
     >
       {/* Status Distribution */}
       <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-            Status Distribution
+            {t("Status Distribution", "توزيع المهام حسب الحالة")}
           </h2>
           <span className="font-mono text-xs text-slate-600 dark:text-slate-400 tabular-nums">
-            {`${totalTasksCount} total`}
+            {t(`${totalTasksCount} total`, `الإجمالي ${totalTasksCount}`)}
           </span>
         </div>
 
         <div
           className="mt-3 flex h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
           role="img"
-          aria-label={`Task status distribution across ${totalTasksCount} tasks`}
+          aria-label={t(`Task status distribution across ${totalTasksCount} tasks`, `توزيع المهام حسب الحالة، إجمالي المهام ${totalTasksCount}`)}
         >
           {totalTasksCount > 0
             ? statusBreakdown.map((item) =>
@@ -55,14 +59,14 @@ export function DashboardDistribution({
                     key={item.status}
                     style={{ width: `${(item.count / totalTasksCount) * 100}%` }}
                     className={`${STATUS_BAR_COLOR[item.status]} transition-all`}
-                    title={`${item.label}: ${item.count} (${item.percentage}%)`}
+                    title={`${message(item.label)}: ${item.count} (${item.percentage}%)`}
                   />
                 ) : null,
               )
             : null}
         </div>
 
-        <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
+        <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4 md:grid-cols-2 xl:grid-cols-4">
           {statusBreakdown.map((item) => (
             <div key={item.status} className="flex flex-col gap-0.5 min-w-0">
               <dt className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 truncate">
@@ -70,7 +74,7 @@ export function DashboardDistribution({
                   className={`h-2 w-2 shrink-0 rounded-full ${STATUS_BAR_COLOR[item.status]}`}
                   aria-hidden="true"
                 />
-                <span className="truncate">{item.label}</span>
+                <span className="truncate">{message(item.label)}</span>
               </dt>
               <dd className="font-mono text-xs font-medium text-slate-900 dark:text-slate-100 tabular-nums">
                 {item.count}{" "}
@@ -87,17 +91,17 @@ export function DashboardDistribution({
       <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-            Priority Breakdown
+            {t("Priority Breakdown", "توزيع المهام حسب الأولوية")}
           </h2>
           <span className="font-mono text-xs text-slate-600 dark:text-slate-400 tabular-nums">
-            {`${totalOpenTasksCount} open`}
+            {t(`${totalOpenTasksCount} open`, `المفتوحة ${totalOpenTasksCount}`)}
           </span>
         </div>
 
         <div
           className="mt-3 flex h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
           role="img"
-          aria-label={`Open task priority breakdown across ${totalOpenTasksCount} open tasks`}
+          aria-label={t(`Open task priority breakdown across ${totalOpenTasksCount} open tasks`, `توزيع المهام المفتوحة حسب الأولوية، عددها ${totalOpenTasksCount}`)}
         >
           {totalOpenTasksCount > 0
             ? priorityBreakdown.map((item) =>
@@ -106,7 +110,7 @@ export function DashboardDistribution({
                     key={item.priority}
                     style={{ width: `${(item.count / totalOpenTasksCount) * 100}%` }}
                     className={`${PRIORITY_BAR_COLOR[item.priority]} transition-all`}
-                    title={`${item.label}: ${item.count} (${item.percentage}%)`}
+                    title={`${message(item.label)}: ${item.count} (${item.percentage}%)`}
                   />
                 ) : null,
               )
@@ -121,7 +125,7 @@ export function DashboardDistribution({
                   className={`h-2 w-2 shrink-0 rounded-full ${PRIORITY_BAR_COLOR[item.priority]}`}
                   aria-hidden="true"
                 />
-                <span className="truncate">{item.label}</span>
+                <span className="truncate">{message(item.label)}</span>
               </dt>
               <dd className="font-mono text-xs font-medium text-slate-900 dark:text-slate-100 tabular-nums">
                 {item.count}{" "}

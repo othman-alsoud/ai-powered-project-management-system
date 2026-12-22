@@ -16,7 +16,9 @@ import {
 } from "@/features/activity/validation";
 import { requireTeamMember } from "@/features/teams/server";
 import { getProjectById } from "@/features/projects/server";
-import { formatUtcDateLabel } from "@/features/projects/date-utils";
+import { T } from "@/features/i18n/language";
+import { AuthorName } from "@/features/i18n/author-name";
+import { ProjectDate, ProjectSections } from "@/features/projects/components/project-detail-metadata";
 import { ProjectStatusBadge } from "@/features/projects/components/project-status-badge";
 import { ProjectDetailActions } from "@/features/projects/components/project-detail-actions";
 import {
@@ -72,10 +74,6 @@ export default async function ProjectDetailPage(props: ProjectDetailPageProps) {
       ? { ...query, page: taskPageResult.page }
       : query;
 
-  const startLabel = formatUtcDateLabel(project.startDate);
-  const endLabel = formatUtcDateLabel(project.endDate);
-  const createdLabel = formatUtcDateLabel(project.createdAt);
-  const updatedLabel = formatUtcDateLabel(project.updatedAt);
 
   return (
     <main
@@ -88,8 +86,8 @@ export default async function ProjectDetailPage(props: ProjectDetailPageProps) {
             href={`/teams/${teamId}/projects`}
             className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
           >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Back to Projects</span>
+            <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
+            <span><T en="Back to Projects" ar="العودة إلى المشاريع" /></span>
           </Link>
         </div>
 
@@ -98,21 +96,21 @@ export default async function ProjectDetailPage(props: ProjectDetailPageProps) {
           <div className="flex flex-col gap-2 min-w-0">
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Project
+                <T en="Project" ar="مشروع" />
               </span>
               <span className="text-xs text-slate-400">/</span>
               <ProjectStatusBadge status={project.status} size="md" />
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 break-words">
-              {project.name}
+              <bdi>{project.name}</bdi>
             </h1>
             {project.description ? (
               <p className="text-sm text-slate-600 dark:text-slate-300 whitespace-pre-wrap max-w-3xl leading-relaxed">
-                {project.description}
+                <bdi>{project.description}</bdi>
               </p>
             ) : (
               <p className="text-xs italic text-slate-400 dark:text-slate-500">
-                No project description provided.
+                <T en="No project description provided." ar="لم يُضف وصف للمشروع." />
               </p>
             )}
           </div>
@@ -133,10 +131,10 @@ export default async function ProjectDetailPage(props: ProjectDetailPageProps) {
               <CalendarDays className="h-4 w-4 text-slate-500 dark:text-slate-400 mt-0.5 shrink-0" />
               <div className="min-w-0">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  Start Date
+                  <T en="Start Date" ar="تاريخ البدء" />
                 </p>
                 <p className="mt-1 text-sm font-medium text-slate-900 dark:text-slate-100">
-                  {startLabel ?? "Not set"}
+                  <ProjectDate date={project.startDate} />
                 </p>
               </div>
             </div>
@@ -147,10 +145,10 @@ export default async function ProjectDetailPage(props: ProjectDetailPageProps) {
               <Clock className="h-4 w-4 text-slate-500 dark:text-slate-400 mt-0.5 shrink-0" />
               <div className="min-w-0">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  Target End Date
+                  <T en="Target End Date" ar="تاريخ الانتهاء المستهدف" />
                 </p>
                 <p className="mt-1 text-sm font-medium text-slate-900 dark:text-slate-100">
-                  {endLabel ?? "Not set"}
+                  <ProjectDate date={project.endDate} />
                 </p>
               </div>
             </div>
@@ -161,13 +159,13 @@ export default async function ProjectDetailPage(props: ProjectDetailPageProps) {
               <UserIcon className="h-4 w-4 text-slate-500 dark:text-slate-400 mt-0.5 shrink-0" />
               <div className="min-w-0">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  Created By
+                  <T en="Created By" ar="أنشأه" />
                 </p>
                 <p className="mt-1 truncate text-sm font-medium text-slate-900 dark:text-slate-100">
-                  {project.createdBy.name}
+                  <AuthorName author={project.createdBy} />
                 </p>
-                {createdLabel && (
-                  <p className="text-[11px] text-slate-400">{createdLabel}</p>
+                {project.createdAt && (
+                  <p className="text-[11px] text-slate-400"><ProjectDate date={project.createdAt} /></p>
                 )}
               </div>
             </div>
@@ -178,14 +176,14 @@ export default async function ProjectDetailPage(props: ProjectDetailPageProps) {
               <CheckSquare className="h-4 w-4 text-slate-500 dark:text-slate-400 mt-0.5 shrink-0" />
               <div className="min-w-0">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  Active Tasks
+                  <T en="Active Tasks" ar="المهام النشطة" />
                 </p>
                 <p className="mt-1 text-sm font-medium text-slate-900 dark:text-slate-100 tabular-nums">
                   {project.taskCount}
                 </p>
-                {project.updatedBy && updatedLabel && (
+                {project.updatedBy && project.updatedAt && (
                   <p className="truncate text-[11px] text-slate-400">
-                    Updated by {project.updatedBy.name}
+                    <T en="Updated by" ar="آخر تعديل بواسطة" /> <AuthorName author={project.updatedBy} />
                   </p>
                 )}
               </div>
@@ -194,10 +192,7 @@ export default async function ProjectDetailPage(props: ProjectDetailPageProps) {
         </div>
 
         {/* Project Sections: Tasks | Activity (DESIGN_GUIDELINES.md §8.2) */}
-        <nav
-          aria-label="Project sections"
-          className="flex items-center gap-1 border-b border-slate-200 dark:border-slate-800"
-        >
+        <ProjectSections>
           <Link
             href={`/teams/${teamId}/projects/${project.id}`}
             aria-current={activeTab === "tasks" ? "page" : undefined}
@@ -208,7 +203,7 @@ export default async function ProjectDetailPage(props: ProjectDetailPageProps) {
             }`}
           >
             <CheckSquare className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Tasks</span>
+            <span><T en="Tasks" ar="المهام" /></span>
           </Link>
           <Link
             href={`/teams/${teamId}/projects/${project.id}?tab=activity`}
@@ -220,9 +215,9 @@ export default async function ProjectDetailPage(props: ProjectDetailPageProps) {
             }`}
           >
             <History className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Activity</span>
+            <span><T en="Activity" ar="النشاط" /></span>
           </Link>
-        </nav>
+        </ProjectSections>
 
         {activeTab === "activity" ? (
           <ActivityTimeline

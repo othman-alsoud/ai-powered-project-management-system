@@ -1,3 +1,5 @@
+import { T } from "@/features/i18n/language";
+import { translateMessage } from "@/features/i18n/messages";
 import { Badge } from "@/components/ui/badge";
 import { DashboardDistribution } from "@/features/dashboard/components/dashboard-distribution";
 import { DashboardHeaderActions } from "@/features/dashboard/components/dashboard-header-actions";
@@ -27,19 +29,19 @@ export default async function TeamDashboardPage(props: TeamDashboardPageProps) {
           <div className="flex flex-col gap-1.5 min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Workspace
+                <T en="Workspace" ar="مساحة العمل" />
               </span>
               <span className="text-xs text-slate-400">/</span>
               <Badge variant="teal" size="sm">
-                {dashboard.role}
+                <T en={dashboard.role} ar={translateMessage(dashboard.role, "ar")} />
               </Badge>
             </div>
             <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100 truncate">
-              {`Dashboard / ${dashboard.team.name}`}
+              <T en={`Dashboard / ${dashboard.team.name}`} ar={`لوحة التحكم / \u2068${dashboard.team.name}\u2069`} />
             </h1>
             {dashboard.team.description ? (
               <p className="text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
-                {dashboard.team.description}
+                <bdi>{dashboard.team.description}</bdi>
               </p>
             ) : null}
           </div>

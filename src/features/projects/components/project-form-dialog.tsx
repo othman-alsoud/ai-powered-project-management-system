@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/features/i18n/language";
 import { useRef, useState } from "react";
 import { AlertCircle, FolderKanban, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -38,6 +39,7 @@ function ProjectFormDialogContent({
   project,
   onSuccess,
 }: Omit<ProjectFormDialogProps, "open">) {
+  const { t, message } = useLanguage();
   const isSubmittingRef = useRef(false);
   const nameInputRef = useRef<HTMLInputElement>(null);
 
@@ -158,12 +160,12 @@ function ProjectFormDialogContent({
                 id="project-form-dialog-title"
                 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100"
               >
-                {mode === "create" ? "Create Project" : "Edit Project"}
+                {mode === "create" ? t("Create Project", "إنشاء مشروع") : t("Edit Project", "تعديل المشروع")}
               </h2>
               <p className="text-xs text-slate-600 dark:text-slate-400">
                 {mode === "create"
-                  ? "Organize work within this team workspace."
-                  : "Update project details, status, or target timeline."}
+                  ? t("Organize work within this team workspace.", "نظّم العمل في مساحة الفريق.")
+                  : t("Update project details, status, or target timeline.", "عدّل تفاصيل المشروع أو حالته أو جدوله الزمني.")}
               </p>
             </div>
           </div>
@@ -172,7 +174,7 @@ function ProjectFormDialogContent({
             type="button"
             onClick={handleClose}
             disabled={isSubmitting}
-            aria-label="Close dialog"
+            aria-label={t("Close dialog", "إغلاق النافذة")}
             className="inline-flex min-h-[44px] min-w-[44px] md:min-h-[36px] md:min-w-[36px] items-center justify-center rounded-lg p-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 transition-colors cursor-pointer disabled:opacity-50"
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -185,7 +187,7 @@ function ProjectFormDialogContent({
             className="flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/60 dark:text-red-300"
           >
             <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
-            <span>{error}</span>
+            <span>{message(error)}</span>
           </div>
         )}
 
@@ -196,7 +198,7 @@ function ProjectFormDialogContent({
               htmlFor="project-name"
               className="text-xs font-semibold text-slate-700 dark:text-slate-300"
             >
-              Project name{" "}
+              {t("Project name", "اسم المشروع")}{" "}
               <span aria-hidden="true" className="text-red-600 dark:text-red-400">
                 *
               </span>
@@ -204,6 +206,7 @@ function ProjectFormDialogContent({
             <input
               ref={nameInputRef}
               id="project-name"
+              dir="auto"
               type="text"
               required
               aria-required="true"
@@ -211,7 +214,7 @@ function ProjectFormDialogContent({
               disabled={isSubmitting}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Q4 API Hardening"
+              placeholder={t("e.g. Q4 API Hardening", "مثل تعزيز أمان واجهة البرمجة")}
               aria-invalid={Boolean(fieldErrors.name)}
               aria-describedby={fieldErrors.name ? "project-name-error" : undefined}
               className={[
@@ -228,7 +231,7 @@ function ProjectFormDialogContent({
                 role="alert"
                 className="text-xs text-red-600 dark:text-red-400"
               >
-                {fieldErrors.name}
+                {message(fieldErrors.name)}
               </p>
             )}
           </div>
@@ -239,7 +242,7 @@ function ProjectFormDialogContent({
               htmlFor="project-status"
               className="text-xs font-semibold text-slate-700 dark:text-slate-300"
             >
-              Status
+              {t("Status", "الحالة")}
             </label>
             <select
               id="project-status"
@@ -254,7 +257,7 @@ function ProjectFormDialogContent({
             >
               {PROJECT_STATUSES.map((s) => (
                 <option key={s} value={s}>
-                  {PROJECT_STATUS_META[s].label}
+                  {message(PROJECT_STATUS_META[s].label)}
                 </option>
               ))}
             </select>
@@ -264,7 +267,7 @@ function ProjectFormDialogContent({
                 role="alert"
                 className="text-xs text-red-600 dark:text-red-400"
               >
-                {fieldErrors.status}
+                {message(fieldErrors.status)}
               </p>
             )}
           </div>
@@ -276,8 +279,8 @@ function ProjectFormDialogContent({
                 htmlFor="project-start-date"
                 className="text-xs font-semibold text-slate-700 dark:text-slate-300"
               >
-                Start date{" "}
-                <span className="font-normal text-slate-600 dark:text-slate-400">(optional)</span>
+                {t("Start date", "تاريخ البدء")}{" "}
+                <span className="font-normal text-slate-600 dark:text-slate-400">{t("(optional)", "(اختياري)")}</span>
               </label>
               <input
                 id="project-start-date"
@@ -303,7 +306,7 @@ function ProjectFormDialogContent({
                   role="alert"
                   className="text-xs text-red-600 dark:text-red-400"
                 >
-                  {fieldErrors.startDate}
+                  {message(fieldErrors.startDate)}
                 </p>
               )}
             </div>
@@ -313,8 +316,8 @@ function ProjectFormDialogContent({
                 htmlFor="project-end-date"
                 className="text-xs font-semibold text-slate-700 dark:text-slate-300"
               >
-                End date{" "}
-                <span className="font-normal text-slate-600 dark:text-slate-400">(optional)</span>
+                {t("End date", "تاريخ الانتهاء")}{" "}
+                <span className="font-normal text-slate-600 dark:text-slate-400">{t("(optional)", "(اختياري)")}</span>
               </label>
               <input
                 id="project-end-date"
@@ -340,7 +343,7 @@ function ProjectFormDialogContent({
                   role="alert"
                   className="text-xs text-red-600 dark:text-red-400"
                 >
-                  {fieldErrors.endDate}
+                  {message(fieldErrors.endDate)}
                 </p>
               )}
             </div>
@@ -352,17 +355,18 @@ function ProjectFormDialogContent({
               htmlFor="project-description"
               className="text-xs font-semibold text-slate-700 dark:text-slate-300"
             >
-              Description{" "}
-              <span className="font-normal text-slate-600 dark:text-slate-400">(optional)</span>
+              {t("Description", "الوصف")}{" "}
+              <span className="font-normal text-slate-600 dark:text-slate-400">{t("(optional)", "(اختياري)")}</span>
             </label>
             <textarea
               id="project-description"
+              dir="auto"
               rows={3}
               maxLength={1000}
               disabled={isSubmitting}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Goals, scope, or delivery notes..."
+              placeholder={t("Goals, scope, or delivery notes...", "الأهداف أو النطاق أو ملاحظات التسليم…")}
               aria-invalid={Boolean(fieldErrors.description)}
               aria-describedby={
                 fieldErrors.description ? "project-description-error" : undefined
@@ -381,7 +385,7 @@ function ProjectFormDialogContent({
                 role="alert"
                 className="text-xs text-red-600 dark:text-red-400"
               >
-                {fieldErrors.description}
+                {message(fieldErrors.description)}
               </p>
             )}
           </div>
@@ -394,10 +398,10 @@ function ProjectFormDialogContent({
               onClick={handleClose}
               disabled={isSubmitting}
             >
-              Cancel
+              {t("Cancel", "إلغاء")}
             </Button>
             <Button type="submit" variant="primary" isLoading={isSubmitting}>
-              {mode === "create" ? "Create Project" : "Save Changes"}
+              {mode === "create" ? t("Create Project", "إنشاء مشروع") : t("Save Changes", "حفظ التغييرات")}
             </Button>
           </div>
         </form>

@@ -62,6 +62,97 @@ async function assertZeroAxeViolations(
   ).toEqual([]);
 }
 
+test("persists Light and Dark before paint and follows System across tabs", async ({ page, context }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  const url = `${harness.url}/?view=dashboard`;
+  const root = page.locator("html");
+  const group = page.getByRole("group", { name: "Theme preference" });
+  const choice = (name: string) => group.getByRole("button", { name, exact: true });
+
+  // The same initial color scheme must apply even when the client bundle never loads.
+  await page.route("**/harness.js", (route) => route.abort());
+  await page.goto(url);
+  await expect(root).toHaveClass(/\bdark\b/);
+  await expect(root).toHaveCSS("color-scheme", "dark");
+  await page.unroute("**/harness.js");
+  await page.reload();
+  await expect(choice("System")).toHaveAttribute("aria-pressed", "true");
+  const darkBackground = await group.evaluate((el) => getComputedStyle(el).backgroundColor);
+
+  const other = await context.newPage();
+  await other.emulateMedia({ colorScheme: "light" });
+  await other.goto(url);
+  await expect(other.getByRole("button", { name: "System", exact: true })).toBeVisible();
+  for (const name of ["Light", "Dark"] as const) {
+    const mode = name.toLowerCase();
+    await choice(name).click();
+    await expect(choice(name)).toHaveAttribute("aria-pressed", "true");
+    await expect(other.getByRole("button", { name, exact: true })).toHaveAttribute("aria-pressed", "true");
+    await expect(other.locator("html")).toHaveCSS("color-scheme", mode);
+    expect(await page.evaluate(() => localStorage.getItem("polaris-theme"))).toBe(mode);
+    await page.reload();
+    await expect(choice(name)).toHaveAttribute("aria-pressed", "true");
+    await expect(root).toHaveCSS("color-scheme", mode);
+    const background = await group.evaluate((el) => getComputedStyle(el).backgroundColor);
+    if (name === "Light") {
+      await expect(root).not.toHaveClass(/\bdark\b/);
+      expect(background).not.toBe(darkBackground);
+    } else {
+      await expect(root).toHaveClass(/\bdark\b/);
+      expect(background).toBe(darkBackground);
+    }
+    await assertZeroAxeViolations(page, `Explicit ${name} on dark OS`);
+  }
+
+  await choice("System").click();
+  await expect(other.locator("html")).toHaveCSS("color-scheme", "light");
+  await expect(root).toHaveCSS("color-scheme", "dark");
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(root).toHaveCSS("color-scheme", "light");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(root).toHaveClass(/\bdark\b/);
+  await expect(choice("System")).toHaveAttribute("aria-pressed", "true");
+  await other.close();
+  await page.getByRole("button", { name: "Collapse sidebar" }).click();
+  await page.getByRole("button", { name: /Switch to Arabic/ }).click();
+  await expect(page.getByRole("button", { name: "توسيع الشريط الجانبي" })).toBeVisible();
+  await expect(root).toHaveAttribute("dir", "rtl");
+  await assertZeroAxeViolations(page, "Arabic collapsed sidebar");
+});
+
+test("a delayed cross-tab event cannot overwrite a newer local theme", async ({ page }) => {
+  await page.goto(`${harness.url}/?view=dashboard`);
+  await page.getByRole("button", { name: "Dark", exact: true }).click();
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
+  await page.evaluate(() => {
+    window.dispatchEvent(new StorageEvent("storage", {
+      key: "polaris-theme", newValue: "light", storageArea: localStorage,
+    }));
+  });
+  expect(await page.evaluate(() => localStorage.getItem("polaris-theme"))).toBe("dark");
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
+});
+
+test("theme controls work in the collapsed rail and mobile drawer", async ({ page }) => {
+  await page.goto(`${harness.url}/?view=dashboard`);
+  await page.getByRole("button", { name: "Collapse sidebar" }).click();
+  const cycle = page.getByRole("button", { name: /Theme is System/ });
+  await cycle.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
+  await page.getByRole("button", { name: /Theme is Light/ }).click();
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
+  await assertZeroAxeViolations(page, "Dark collapsed sidebar");
+  await page.getByRole("button", { name: "Expand sidebar" }).click();
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.getByRole("button", { name: "Open workspace menu" }).click();
+  const drawer = page.getByRole("dialog", { name: "Mobile workspace menu" });
+  await expect(drawer.getByRole("button", { name: "Dark", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await assertZeroAxeViolations(page, "Dark mobile theme picker");
+  await drawer.getByRole("button", { name: "Light", exact: true }).click();
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
+});
+
 test.describe("Workspace UI WCAG 2.1 AA Scans (Mocked Harness)", () => {
   for (const viewport of VIEWPORTS) {
     for (const colorScheme of COLOR_SCHEMES) {
@@ -79,6 +170,7 @@ test.describe("Workspace UI WCAG 2.1 AA Scans (Mocked Harness)", () => {
               waitUntil: "domcontentloaded",
             });
             await expect(page.locator("h1").first()).toBeVisible();
+            await expect(page.locator("html")).toHaveCSS("color-scheme", colorScheme);
 
             await assertZeroAxeViolations(
               page,
@@ -359,3 +451,55 @@ test.describe("Workspace Keyboard Navigation, Dialog Focus Traps, Tabs & Popover
     await expect(deleteTrigger).toBeFocused();
   });
 });
+
+test("switches workspace language in place, preserves data and mirrors the sidebar", async ({ page, context }) => {
+  await page.goto(`${harness.url}/?view=dashboard`);
+  const root = page.locator("html");
+  const other = await context.newPage();
+  await other.goto(`${harness.url}/?view=projects`);
+  await expect(other.locator("h1").first()).toBeVisible();
+  const toggle = page.getByRole("button", { name: /Switch to Arabic/ });
+  await toggle.focus();
+  await page.keyboard.press("Enter");
+  await expect(root).toHaveAttribute("lang", "ar");
+  await expect(root).toHaveAttribute("dir", "rtl");
+  await expect(other.locator("html")).toHaveAttribute("lang", "ar");
+  await expect(other.getByRole("heading", { level: 1 })).toContainText("المشاريع");
+  await expect(page.getByRole("link", { name: "المهام", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Core Engineering/ })).toBeVisible();
+  const sidebar = await page.locator("aside").boundingBox();
+  expect(sidebar!.x).toBeGreaterThan(800);
+  await assertZeroAxeViolations(page, "Arabic workspace");
+  await page.reload();
+  await expect(root).toHaveAttribute("lang", "ar");
+  await expect(page.getByRole("button", { name: /التبديل إلى الإنجليزية/ })).toBeVisible();
+  await page.getByRole("button", { name: /التبديل إلى الإنجليزية/ }).click();
+  await expect(root).toHaveAttribute("dir", "ltr");
+  await expect(other.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.getByRole("link", { name: "Tasks", exact: true })).toBeVisible();
+  await other.close();
+  await page.getByRole("button", { name: "Collapse sidebar" }).click();
+  await page.getByRole("button", { name: /Switch to Arabic/ }).click();
+  await expect(page.getByRole("button", { name: "توسيع الشريط الجانبي" })).toBeVisible();
+  await expect(root).toHaveAttribute("dir", "rtl");
+  await assertZeroAxeViolations(page, "Arabic collapsed sidebar");
+});
+
+for (const view of WORKSPACE_VIEWS) {
+  test(`Arabic ${view.label} has an RTL layout without overflow or axe violations`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.addInitScript(() => localStorage.setItem("polaris-language", "ar"));
+    await page.goto(`${harness.url}/${view.query}`);
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+    await expect(page.locator("h1").first()).toContainText(/\p{Script=Arabic}/u);
+    await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
+    if (view.key === "dashboard") {
+      await page.locator("header button[aria-controls='mobile-workspace-drawer']").click();
+      await expect(page.getByRole("dialog")).toBeVisible();
+      await expect(page.getByRole("button", { name: /التبديل إلى الإنجليزية/ })).toBeVisible();
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+    await assertZeroAxeViolations(page, `Arabic mobile ${view.label}`);
+  });
+}

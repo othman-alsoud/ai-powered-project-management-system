@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import React from "react";
 import { renderToString } from "react-dom/server";
+import { LanguageProvider } from "@/features/i18n/language";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({
@@ -43,6 +44,30 @@ const PROJECT_ID = "22222222-2222-4222-8222-222222222222";
 const USER_ID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 
 describe("dashboard components", () => {
+  it("translates dashboard metrics, charts, empty states and controls while preserving filter URLs", () => {
+    const html = renderToString(
+      <LanguageProvider locale="ar">
+        <DashboardMetricsRow teamId={TEAM_ID} currentUserId={USER_ID}
+          metrics={{ activeProjectsCount: 3, totalProjectsCount: 5, myTasksCount: 7, inReviewCount: 2, dueThisWeekCount: 4 }}
+        />
+        <DashboardDistribution totalTasksCount={2} totalOpenTasksCount={2}
+          statusBreakdown={[{ status: "IN_REVIEW", label: "In Review", count: 2, percentage: 100 }]}
+          priorityBreakdown={[{ priority: "HIGH", label: "High", count: 2, percentage: 100 }]}
+        />
+        <PrioritizedTaskStream teamId={TEAM_ID} tasks={[]} referenceDate={new Date("2026-11-26T12:00:00Z")} />
+        <RecentActivityPanel teamId={TEAM_ID} items={[]} />
+        <TeamDashboardError error={new Error("hidden")} reset={vi.fn()} />
+      </LanguageProvider>,
+    );
+    expect(html).toContain("المشاريع النشطة");
+    expect(html).toContain(`/teams/${TEAM_ID}/tasks?status=IN_REVIEW`);
+    expect(html).toContain("توزيع المهام حسب الحالة");
+    expect(html).not.toContain("In Review");
+    expect(html).toContain("لا توجد مهام مفتوحة");
+    expect(html).toContain("النشاط الأخير");
+    expect(html).toContain("إعادة المحاولة");
+  });
+
   beforeEach(() => {
     vi.clearAllMocks();
   });

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/features/i18n/language";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -249,6 +250,7 @@ export function TasksManager({
   pageSize = TASK_LIST_PAGE_SIZE,
   referenceDateIso,
 }: TasksManagerProps) {
+  const { t, message } = useLanguage();
   const router = useRouter();
   const canManageTasks =
     currentUserRole === "OWNER" || currentUserRole === "MANAGER";
@@ -414,7 +416,8 @@ export function TasksManager({
       setTasks: setOptimisticTasks,
       setPendingTaskIds,
       updateStatus: updateTaskStatusAction,
-      onSuccess: (message) => showToast(message),
+      onSuccess: (english) =>
+        showToast(t(english, `تم تغيير حالة «${task.title}» إلى «${message(TASK_STATUS_LABELS[nextStatus])}».`)),
       onError: (message) => setActionError(message),
       onRefresh: () => router.refresh(),
     });
@@ -430,7 +433,7 @@ export function TasksManager({
 
     return (
       <select
-        aria-label={`Change status for ${task.title}`}
+        aria-label={t(`Change status for ${task.title}`, `تغيير حالة المهمة ${task.title}`)}
         value={task.status}
         disabled={isTaskUpdating}
         onChange={(event) =>
@@ -443,7 +446,7 @@ export function TasksManager({
       >
         {TASK_STATUS_VALUES.map((value) => (
           <option key={value} value={value}>
-            {TASK_STATUS_LABELS[value]}
+            {message(TASK_STATUS_LABELS[value])}
           </option>
         ))}
       </select>
@@ -453,10 +456,10 @@ export function TasksManager({
   const hasProjects = projects.length > 0;
   const filtersActive = hasActiveTaskFilters(activeQuery);
   const displayedTotalCount = totalCount ?? optimisticTasks.length;
-  const headingTitle = scopedProjectId ? "Project Tasks" : "Tasks";
+  const headingTitle = scopedProjectId ? t("Project Tasks", "مهام المشروع") : t("Tasks", "المهام");
   const headingDescription = scopedProjectId
-    ? "Track deliverables, assignments, due dates, and progress inside this project."
-    : "Coordinate work across your team projects, assignees, priorities, and deadlines.";
+    ? t("Track deliverables, assignments, due dates, and progress inside this project.", "تابع مهام المشروع والمسؤولين عنها ومواعيد تسليمها وتقدّم العمل.")
+    : t("Coordinate work across your team projects, assignees, priorities, and deadlines.", "نظّم مهام مشاريع الفريق وحدّد المسؤولين عنها وأولوياتها ومواعيد تسليمها.");
 
   const activeDetailTask = detailTask
     ? optimisticTasks.find((t) => t.id === detailTask.id) ?? detailTask
@@ -486,8 +489,10 @@ export function TasksManager({
               </h1>
             )}
             <span className="inline-flex items-center rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-0.5 text-xs font-medium text-slate-600 dark:text-slate-300 tabular-nums">
-              {displayedTotalCount}{" "}
-              {displayedTotalCount === 1 ? "task" : "tasks"}
+              {t(
+                `${displayedTotalCount} ${displayedTotalCount === 1 ? "task" : "tasks"}`,
+                `المهام: ${displayedTotalCount}`,
+              )}
             </span>
           </div>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
@@ -498,7 +503,7 @@ export function TasksManager({
         <div className="flex flex-wrap items-center gap-2.5 min-w-0">
           <div
             role="group"
-            aria-label="Task view mode"
+            aria-label={t("Task view mode", "طريقة عرض المهام")}
             className="inline-flex rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-0.5"
           >
             <button
@@ -512,7 +517,7 @@ export function TasksManager({
               }`}
             >
               <Columns3 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Board</span>
+              <span>{t("Board", "لوحة")}</span>
             </button>
             <button
               type="button"
@@ -525,7 +530,7 @@ export function TasksManager({
               }`}
             >
               <List className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>List</span>
+              <span>{t("List", "قائمة")}</span>
             </button>
           </div>
 
@@ -536,15 +541,15 @@ export function TasksManager({
                 onClick={() => handleOpenCreate("TODO")}
                 className="shrink-0"
               >
-                <Plus className="h-4 w-4 mr-1.5" aria-hidden="true" />
-                New Task
+                <Plus className="h-4 w-4 me-1.5" aria-hidden="true" />
+                {t("New Task", "مهمة جديدة")}
               </Button>
             ) : (
               <Link
                 href={`/teams/${teamId}/projects`}
                 className="inline-flex h-11 md:h-10 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 transition-colors shrink-0"
               >
-                Create a Project First
+                {t("Create a Project First", "أنشئ مشروعًا أولًا")}
               </Link>
             )
           ) : null}
@@ -565,7 +570,7 @@ export function TasksManager({
         >
           <span className="flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-            <span>{toastMessage}</span>
+            <span>{message(toastMessage)}</span>
           </span>
           <button
             type="button"
@@ -575,7 +580,7 @@ export function TasksManager({
             }}
             className="inline-flex min-h-[44px] md:min-h-0 items-center px-1 text-xs font-medium text-emerald-800 dark:text-emerald-300 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 rounded-sm shrink-0"
           >
-            Dismiss
+            {t("Dismiss", "إخفاء")}
           </button>
         </div>
       ) : null}
@@ -585,7 +590,7 @@ export function TasksManager({
           role="alert"
           className="rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/50 px-4 py-3 text-sm text-rose-700 dark:text-rose-300"
         >
-          {actionError}
+          {message(actionError)}
         </div>
       ) : null}
 
@@ -594,14 +599,16 @@ export function TasksManager({
           {!hasProjects && canManageTasks ? (
             <Card className="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <p className="text-xs text-slate-600 dark:text-slate-300">
-                Create a project first before creating and assigning tasks on the
-                board.
+                {t(
+                  "Create a project first before creating and assigning tasks on the board.",
+                  "أنشئ مشروعًا أولًا لإضافة المهام وإسنادها على اللوحة.",
+                )}
               </p>
               <Link
                 href={`/teams/${teamId}/projects`}
                 className="inline-flex h-11 md:h-8 items-center justify-center rounded-md bg-teal-700 px-3 text-xs font-medium text-white hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 transition-colors shrink-0"
               >
-                Go to Projects
+                {t("Go to Projects", "الانتقال إلى المشاريع")}
               </Link>
             </Card>
           ) : null}
@@ -609,7 +616,7 @@ export function TasksManager({
           {optimisticTasks.length === 0 && filtersActive ? (
             <Card className="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <p className="text-xs text-slate-600 dark:text-slate-300">
-                No matching tasks found for the current search or filters.
+                {t("No matching tasks found for the current search or filters.", "لا توجد مهام تطابق البحث أو عوامل التصفية الحالية.")}
               </p>
               <Button
                 type="button"
@@ -617,8 +624,8 @@ export function TasksManager({
                 size="sm"
                 onClick={handleClearFilters}
               >
-                <RotateCcw className="h-3.5 w-3.5 mr-1.5" aria-hidden="true" />
-                Clear filters
+                <RotateCcw className="h-3.5 w-3.5 me-1.5" aria-hidden="true" />
+                {t("Clear filters", "مسح عوامل التصفية")}
               </Button>
             </Card>
           ) : null}
@@ -645,10 +652,10 @@ export function TasksManager({
                 <CheckSquare className="h-6 w-6" aria-hidden="true" />
               </div>
               <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-                No matching tasks
+                {t("No matching tasks", "لا توجد مهام مطابقة")}
               </h2>
               <p className="text-sm text-slate-600 dark:text-slate-400">
-                Try adjusting your search or clearing active filters.
+                {t("Try adjusting your search or clearing active filters.", "جرّب تعديل البحث أو مسح عوامل التصفية.")}
               </p>
               <Button
                 type="button"
@@ -656,8 +663,8 @@ export function TasksManager({
                 onClick={handleClearFilters}
                 className="mt-1"
               >
-                <RotateCcw className="h-4 w-4 mr-1.5" aria-hidden="true" />
-                Clear filters
+                <RotateCcw className="h-4 w-4 me-1.5" aria-hidden="true" />
+                {t("Clear filters", "مسح عوامل التصفية")}
               </Button>
             </div>
           </Card>
@@ -668,14 +675,14 @@ export function TasksManager({
                 <CheckSquare className="h-6 w-6" aria-hidden="true" />
               </div>
               <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-                No tasks yet
+                {t("No tasks yet", "لا توجد مهام بعد")}
               </h2>
               <p className="text-sm text-slate-600 dark:text-slate-400">
                 {!hasProjects
-                  ? "Create a project first before creating and assigning tasks."
+                  ? t("Create a project first before creating and assigning tasks.", "أنشئ مشروعًا أولًا لإضافة المهام وإسنادها.")
                   : canManageTasks
-                    ? "Create your first task to start tracking ownership, priorities, and deadlines."
-                    : "Tasks assigned to your team projects will appear here once created."}
+                    ? t("Create your first task to start tracking ownership, priorities, and deadlines.", "أنشئ مهمتك الأولى لمتابعة المسؤوليات والأولويات ومواعيد التسليم.")
+                    : t("Tasks assigned to your team projects will appear here once created.", "ستظهر مهام مشاريع فريقك هنا عند إنشائها.")}
               </p>
               {canManageTasks && hasProjects ? (
                 <Button
@@ -683,15 +690,15 @@ export function TasksManager({
                   onClick={() => handleOpenCreate("TODO")}
                   className="mt-1"
                 >
-                  <Plus className="h-4 w-4 mr-1.5" aria-hidden="true" />
-                  Create Task
+                  <Plus className="h-4 w-4 me-1.5" aria-hidden="true" />
+                  {t("Create Task", "إنشاء مهمة")}
                 </Button>
               ) : !hasProjects ? (
                 <Link
                   href={`/teams/${teamId}/projects`}
                   className="mt-1 inline-flex h-10 items-center justify-center rounded-lg bg-teal-700 px-4 text-sm font-medium text-white hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 transition-colors"
                 >
-                  Go to Projects
+                  {t("Go to Projects", "الانتقال إلى المشاريع")}
                 </Link>
               ) : null}
             </div>
@@ -702,7 +709,7 @@ export function TasksManager({
           {/* Desktop Table (>= 1024px) */}
           <Card className="hidden lg:block overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-left">
+              <table className="w-full border-collapse text-start">
                 <thead>
                   <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/60">
                     <th
@@ -725,7 +732,7 @@ export function TasksManager({
                             : ""
                         }`}
                       >
-                        <span>Task</span>
+                        <span>{t("Task", "المهمة")}</span>
                         {renderColumnSortIcon("title")}
                       </button>
                     </th>
@@ -734,14 +741,14 @@ export function TasksManager({
                         scope="col"
                         className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400"
                       >
-                        Project
+                        {t("Project", "المشروع")}
                       </th>
                     ) : null}
                     <th
                       scope="col"
                       className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400"
                     >
-                      Status
+                      {t("Status", "الحالة")}
                     </th>
                     <th
                       scope="col"
@@ -763,7 +770,7 @@ export function TasksManager({
                             : ""
                         }`}
                       >
-                        <span>Priority</span>
+                        <span>{t("Priority", "الأولوية")}</span>
                         {renderColumnSortIcon("priority")}
                       </button>
                     </th>
@@ -771,7 +778,7 @@ export function TasksManager({
                       scope="col"
                       className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400"
                     >
-                      Assignee
+                      {t("Assignee", "المسؤول")}
                     </th>
                     <th
                       scope="col"
@@ -793,15 +800,15 @@ export function TasksManager({
                             : ""
                         }`}
                       >
-                        <span>Due Date</span>
+                        <span>{t("Due Date", "تاريخ الاستحقاق")}</span>
                         {renderColumnSortIcon("dueDate")}
                       </button>
                     </th>
                     <th
                       scope="col"
-                      className="px-4 py-3 text-right text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400"
+                      className="px-4 py-3 text-end text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400"
                     >
-                      Actions
+                      {t("Actions", "الإجراءات")}
                     </th>
                   </tr>
                 </thead>
@@ -815,13 +822,13 @@ export function TasksManager({
                         <button
                           type="button"
                           onClick={() => setDetailTask(task)}
-                          className="text-left font-medium text-sm text-slate-900 dark:text-slate-100 hover:text-teal-700 dark:hover:text-teal-400 transition-colors line-clamp-1"
+                          className="text-start font-medium text-sm text-slate-900 dark:text-slate-100 hover:text-teal-700 dark:hover:text-teal-400 transition-colors line-clamp-1"
                         >
-                          {task.title}
+                          <bdi>{task.title}</bdi>
                         </button>
                         {task.description ? (
                           <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400 line-clamp-1">
-                            {task.description}
+                            <bdi>{task.description}</bdi>
                           </p>
                         ) : null}
                       </td>
@@ -834,7 +841,7 @@ export function TasksManager({
                           >
                             <FolderKanban className="h-3.5 w-3.5 shrink-0 text-slate-400" />
                             <span className="truncate max-w-[150px]">
-                              {task.project.name}
+                              <bdi>{task.project.name}</bdi>
                             </span>
                           </Link>
                         </td>
@@ -855,7 +862,7 @@ export function TasksManager({
                             aria-hidden="true"
                           />
                           <span className="truncate max-w-[140px]">
-                            {task.assignee?.name ?? "Unassigned"}
+                            <bdi>{task.assignee?.name ?? t("Unassigned", "غير مسندة")}</bdi>
                           </span>
                         </span>
                       </td>
@@ -868,13 +875,13 @@ export function TasksManager({
                         />
                       </td>
 
-                      <td className="px-4 py-3.5 whitespace-nowrap text-right">
+                      <td className="px-4 py-3.5 whitespace-nowrap text-end">
                         <div className="inline-flex items-center justify-end gap-1">
                           <Button
                             type="button"
                             variant="ghost"
                             size="icon"
-                            aria-label={`View task ${task.title}`}
+                            aria-label={t(`View task ${task.title}`, `عرض المهمة ${task.title}`)}
                             onClick={() => setDetailTask(task)}
                           >
                             <Eye className="h-4 w-4" aria-hidden="true" />
@@ -885,7 +892,7 @@ export function TasksManager({
                                 type="button"
                                 variant="ghost"
                                 size="icon"
-                                aria-label={`Edit task ${task.title}`}
+                                aria-label={t(`Edit task ${task.title}`, `تعديل المهمة ${task.title}`)}
                                 onClick={() => setEditingTask(task)}
                               >
                                 <Pencil className="h-4 w-4" aria-hidden="true" />
@@ -894,7 +901,7 @@ export function TasksManager({
                                 type="button"
                                 variant="ghost"
                                 size="icon"
-                                aria-label={`Delete task ${task.title}`}
+                                aria-label={t(`Delete task ${task.title}`, `حذف المهمة ${task.title}`)}
                                 className="text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
                                 onClick={() => setDeletingTask(task)}
                               >
@@ -920,9 +927,9 @@ export function TasksManager({
                     <button
                       type="button"
                       onClick={() => setDetailTask(task)}
-                      className="text-left text-sm font-semibold text-slate-900 dark:text-slate-100 hover:text-teal-700 dark:hover:text-teal-400 break-words"
+                      className="text-start text-sm font-semibold text-slate-900 dark:text-slate-100 hover:text-teal-700 dark:hover:text-teal-400 break-words"
                     >
-                      {task.title}
+                      <bdi>{task.title}</bdi>
                     </button>
                     {!scopedProjectId ? (
                       <Link
@@ -930,7 +937,7 @@ export function TasksManager({
                         className="mt-1 inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400 hover:text-teal-700 dark:hover:text-teal-400"
                       >
                         <FolderKanban className="h-3 w-3 shrink-0" />
-                        <span className="truncate">{task.project.name}</span>
+                        <span className="truncate"><bdi>{task.project.name}</bdi></span>
                       </Link>
                     ) : null}
                   </div>
@@ -939,7 +946,7 @@ export function TasksManager({
 
                 {task.description ? (
                   <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">
-                    {task.description}
+                    <bdi>{task.description}</bdi>
                   </p>
                 ) : null}
 
@@ -947,7 +954,7 @@ export function TasksManager({
                   <span className="inline-flex items-center gap-1.5 min-w-0">
                     <UserIcon className="h-3.5 w-3.5 shrink-0 text-slate-400" />
                     <span className="truncate">
-                      {task.assignee?.name ?? "Unassigned"}
+                      <bdi>{task.assignee?.name ?? t("Unassigned", "غير مسندة")}</bdi>
                     </span>
                   </span>
                   <TaskDueDate
@@ -965,7 +972,7 @@ export function TasksManager({
                       type="button"
                       variant="ghost"
                       size="icon"
-                      aria-label={`View task ${task.title}`}
+                      aria-label={t(`View task ${task.title}`, `عرض المهمة ${task.title}`)}
                       onClick={() => setDetailTask(task)}
                     >
                       <Eye className="h-4 w-4" aria-hidden="true" />
@@ -976,7 +983,7 @@ export function TasksManager({
                           type="button"
                           variant="ghost"
                           size="icon"
-                          aria-label={`Edit task ${task.title}`}
+                          aria-label={t(`Edit task ${task.title}`, `تعديل المهمة ${task.title}`)}
                           onClick={() => setEditingTask(task)}
                         >
                           <Pencil className="h-4 w-4" aria-hidden="true" />
@@ -985,7 +992,7 @@ export function TasksManager({
                           type="button"
                           variant="ghost"
                           size="icon"
-                          aria-label={`Delete task ${task.title}`}
+                          aria-label={t(`Delete task ${task.title}`, `حذف المهمة ${task.title}`)}
                           className="text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
                           onClick={() => setDeletingTask(task)}
                         >
@@ -1001,11 +1008,14 @@ export function TasksManager({
 
           {totalPages > 1 ? (
             <nav
-              aria-label="Task list pagination"
+              aria-label={t("Task list pagination", "صفحات قائمة المهام")}
               className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-200 dark:border-slate-800 pt-4"
             >
               <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                {`Showing ${listRangeStart}–${listRangeEnd} of ${displayedTotalCount} tasks`}
+                {t(
+                  `Showing ${listRangeStart}–${listRangeEnd} of ${displayedTotalCount} tasks`,
+                  `عرض المهام من ${listRangeStart} إلى ${listRangeEnd} من أصل ${displayedTotalCount}`,
+                )}
               </p>
 
               <div className="flex items-center gap-3">
@@ -1019,15 +1029,15 @@ export function TasksManager({
                   }
                   className="min-h-[44px] sm:min-h-[36px]"
                 >
-                  &lt; Previous
+                  {t("< Previous", "< السابق")}
                 </Button>
 
                 <span className="text-xs text-slate-600 dark:text-slate-300 tabular-nums">
-                  Page{" "}
+                  {t("Page", "صفحة")}{" "}
                   <span className="font-semibold text-slate-900 dark:text-slate-100">
                     {activeQuery.page}
                   </span>{" "}
-                  of {totalPages}
+                  {t("of", "من")} {totalPages}
                 </span>
 
                 <Button
@@ -1042,7 +1052,7 @@ export function TasksManager({
                   }
                   className="min-h-[44px] sm:min-h-[36px]"
                 >
-                  Next &gt;
+                  {t("Next >", "التالي >")}
                 </Button>
               </div>
             </nav>

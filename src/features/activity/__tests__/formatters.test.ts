@@ -46,6 +46,33 @@ function makeItem(
 }
 
 describe("activity formatters", () => {
+  it("localizes status changes and field names without translating task titles or links", () => {
+    const item = makeItem("task_updated", {
+      details: {
+        taskTitle: "In Review",
+        changedFields: ["title", "dueDate"],
+        previousTaskStatus: "IN_PROGRESS",
+        newTaskStatus: "IN_REVIEW",
+      },
+    });
+    const entry = formatActivityEntry(item, "ar");
+    expect(entry.summary).toContain("المهمة");
+    expect(entry.summary).toContain("In Review");
+    expect(entry.detailNote).toContain("تاريخ الاستحقاق");
+    expect(entry.detailNote).toContain("قيد المراجعة");
+    expect(entry.taskHref).toBe(`/teams/${TEAM_ID}/projects/${PROJECT_ID}`);
+    expect(formatUtcActivityTimestamp(item.createdAt, "ar")).toContain("نوفمبر");
+  });
+
+  it("localizes all timeline actions and badges, including deleted-user fallbacks", () => {
+    for (const action of ACTIVITY_ACTIONS) {
+      const entry = formatActivityEntry(makeItem(action), "ar");
+      expect(entry.summary).toMatch(/\p{Script=Arabic}/u);
+      expect(entry.badgeLabel).toMatch(/\p{Script=Arabic}/u);
+      expect(entry.summary).not.toContain("Deleted User");
+    }
+  });
+
   it("defines human-readable labels for all 18 canonical action types", () => {
     for (const action of ACTIVITY_ACTIONS) {
       expect(ACTIVITY_ACTION_LABELS[action]).toBeTruthy();

@@ -1,3 +1,5 @@
+import type { Locale } from "@/features/i18n/locale";
+import { translateMessage } from "@/features/i18n/messages";
 import type { BadgeProps } from "@/components/ui/badge";
 import type {
   ProjectStatus,
@@ -6,7 +8,7 @@ import type {
   TeamRole,
 } from "@/generated/prisma/client";
 import { DELETED_USER_DISPLAY_NAME } from "./constants";
-import type { ActivityAction, ActivityLogItemDTO } from "./types";
+import type { ActivityAction, ActivityLogItemDTO, ActivityTargetUserSummary } from "./types";
 
 const ROLE_LABELS: Record<TeamRole, string> = {
   OWNER: "Owner",
@@ -56,7 +58,28 @@ export const ACTIVITY_ACTION_LABELS: Record<ActivityAction, string> = {
   comment_deleted: "Comment deleted",
 };
 
-const UTC_ACTIVITY_TIMESTAMP_FORMATTER = new Intl.DateTimeFormat("en-US", {
+export const ARABIC_ACTIVITY_ACTION_LABELS: Record<ActivityAction, string> = {
+  team_created: "إنشاء فريق",
+  member_added: "إضافة عضو",
+  member_role_updated: "تغيير دور عضو",
+  member_removed: "إزالة عضو",
+  ownership_transferred: "نقل الملكية",
+  member_departed: "مغادرة عضو",
+  project_created: "إنشاء مشروع",
+  project_updated: "تحديث مشروع",
+  project_deleted: "حذف مشروع",
+  task_created: "إنشاء مهمة",
+  task_updated: "تحديث مهمة",
+  task_status_changed: "تغيير حالة مهمة",
+  task_assigned: "إسناد مهمة",
+  task_reassigned: "إعادة إسناد مهمة",
+  task_deleted: "حذف مهمة",
+  comment_created: "إضافة تعليق",
+  comment_updated: "تعديل تعليق",
+  comment_deleted: "حذف تعليق",
+};
+
+const timestampOptions: Intl.DateTimeFormatOptions = {
   month: "short",
   day: "numeric",
   year: "numeric",
@@ -65,20 +88,25 @@ const UTC_ACTIVITY_TIMESTAMP_FORMATTER = new Intl.DateTimeFormat("en-US", {
   hour12: false,
   timeZone: "UTC",
   timeZoneName: "short",
-});
+};
+const timestamps = {
+  en: new Intl.DateTimeFormat("en-US", timestampOptions),
+  ar: new Intl.DateTimeFormat("ar", timestampOptions),
+};
 
 /**
  * Formats an activity timestamp strictly in UTC for deterministic SSR & hydration.
  */
 export function formatUtcActivityTimestamp(
   value: string | Date | null | undefined,
+  locale: Locale = "en",
 ): string {
   if (!value) return "—";
   const date = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(date.getTime())) {
     return "—";
   }
-  return UTC_ACTIVITY_TIMESTAMP_FORMATTER.format(date);
+  return timestamps[locale].format(date);
 }
 
 export interface FormattedActivityEntry {
@@ -90,37 +118,20 @@ export interface FormattedActivityEntry {
   taskHref: string | null;
 }
 
-function userLabel(name: string | undefined): string {
-  return name && name.trim().length > 0 ? name : DELETED_USER_DISPLAY_NAME;
-}
-
-function formatRoleLabel(role: TeamRole | undefined): string {
-  return role ? ROLE_LABELS[role] : "Member";
-}
-
-function formatProjectStatusLabel(status: ProjectStatus | undefined): string {
-  return status ? PROJECT_STATUS_LABELS[status] : "Unknown";
-}
-
-function formatTaskStatusLabel(status: TaskStatus | undefined): string {
-  return status ? TASK_STATUS_LABELS[status] : "Unknown";
-}
-
-function formatChangedFieldsList(fields: string[] | undefined): string | undefined {
-  if (!fields || fields.length === 0) return undefined;
-  const labels: Record<string, string> = {
-    name: "name",
-    description: "description",
-    status: "status",
-    startDate: "start date",
-    endDate: "target end date",
-    title: "title",
-    priority: "priority",
-    dueDate: "due date",
-    assignedToId: "assignee",
-    projectId: "project",
+function formatChangedFieldsList(fields: string[] | undefined, locale: Locale): string | undefined {
+  if (!fields?.length) return undefined;
+  const labels: Record<string, string> = locale === "ar" ? {
+    name: "الاسم", description: "الوصف", status: "الحالة",
+    startDate: "تاريخ البدء", endDate: "تاريخ الانتهاء المستهدف",
+    title: "العنوان", priority: "الأولوية", dueDate: "تاريخ الاستحقاق",
+    assignedToId: "المكلّف", projectId: "المشروع",
+  } : {
+    name: "name", description: "description", status: "status",
+    startDate: "start date", endDate: "target end date",
+    title: "title", priority: "priority", dueDate: "due date",
+    assignedToId: "assignee", projectId: "project",
   };
-  return fields.map((f) => labels[f] ?? f).join(", ");
+  return fields.map((field) => labels[field] ?? field).join(locale === "ar" ? "، " : ", ");
 }
 
 /**
@@ -129,8 +140,21 @@ function formatChangedFieldsList(fields: string[] | undefined): string | undefin
  */
 export function formatActivityEntry(
   item: ActivityLogItemDTO,
+  locale: Locale = "en",
 ): FormattedActivityEntry {
   const { action, details, project, task, teamId } = item;
+  const t = (en: string, ar: string) => locale === "ar" ? ar : en;
+  const isolate = (text: string) => locale === "ar" ? `\u2068${text}\u2069` : text;
+  const userLabel = (user?: ActivityTargetUserSummary | null) =>
+    !user?.name.trim() || user.isDeleted
+      ? t(DELETED_USER_DISPLAY_NAME, "مستخدم محذوف")
+      : isolate(user.name);
+  const formatRoleLabel = (role?: TeamRole) =>
+    translateMessage(ROLE_LABELS[role ?? "MEMBER"], locale);
+  const formatProjectStatusLabel = (status?: ProjectStatus) =>
+    status ? translateMessage(PROJECT_STATUS_LABELS[status], locale) : t("Unknown", "غير معروفة");
+  const formatTaskStatusLabel = (status?: TaskStatus) =>
+    status ? translateMessage(TASK_STATUS_LABELS[status], locale) : t("Unknown", "غير معروفة");
 
   const activeProjectHref =
     project && !project.isDeleted
@@ -142,24 +166,24 @@ export function formatActivityEntry(
   const activeTaskHref =
     task && !task.isDeleted && activeProjectHref ? activeProjectHref : null;
 
-  const projectName = details.projectName ?? project?.label ?? "project";
-  const taskTitle = details.taskTitle ?? task?.label ?? "task";
+  const projectName = isolate(details.projectName ?? project?.label ?? t("project", "مشروع"));
+  const taskTitle = isolate(details.taskTitle ?? task?.label ?? t("task", "مهمة"));
 
   switch (action) {
     case "team_created":
       return {
-        summary: `created team "${details.teamName ?? "Workspace"}"`,
-        badgeLabel: "Workspace",
+        summary: t(`created team "${details.teamName ?? "Workspace"}"`, `أنشأ فريق «${isolate(details.teamName ?? "مساحة العمل")}»`),
+        badgeLabel: t("Workspace", "مساحة العمل"),
         badgeVariant: "teal",
         projectHref: activeProjectHref,
         taskHref: activeTaskHref,
       };
 
     case "member_added": {
-      const targetName = userLabel(details.targetUser?.name);
+      const targetName = userLabel(details.targetUser);
       return {
-        summary: `added ${targetName} as ${formatRoleLabel(details.role)}`,
-        badgeLabel: "Member",
+        summary: t(`added ${targetName} as ${formatRoleLabel(details.role)}`, `أضاف ${targetName} بدور ${formatRoleLabel(details.role)}`),
+        badgeLabel: t("Member", "عضو"),
         badgeVariant: "teal",
         projectHref: activeProjectHref,
         taskHref: activeTaskHref,
@@ -167,10 +191,10 @@ export function formatActivityEntry(
     }
 
     case "member_role_updated": {
-      const targetName = userLabel(details.targetUser?.name);
+      const targetName = userLabel(details.targetUser);
       return {
-        summary: `changed ${targetName}'s role from ${formatRoleLabel(details.previousRole)} to ${formatRoleLabel(details.newRole)}`,
-        badgeLabel: "Role",
+        summary: t(`changed ${targetName}'s role from ${formatRoleLabel(details.previousRole)} to ${formatRoleLabel(details.newRole)}`, `غيّر دور ${targetName} من ${formatRoleLabel(details.previousRole)} إلى ${formatRoleLabel(details.newRole)}`),
+        badgeLabel: t("Role", "دور"),
         badgeVariant: "purple",
         projectHref: activeProjectHref,
         taskHref: activeTaskHref,
@@ -178,10 +202,10 @@ export function formatActivityEntry(
     }
 
     case "member_removed": {
-      const targetName = userLabel(details.targetUser?.name);
+      const targetName = userLabel(details.targetUser);
       return {
-        summary: `removed ${targetName} from the team`,
-        badgeLabel: "Member",
+        summary: t(`removed ${targetName} from the team`, `أزال ${targetName} من الفريق`),
+        badgeLabel: t("Member", "عضو"),
         badgeVariant: "rose",
         projectHref: activeProjectHref,
         taskHref: activeTaskHref,
@@ -189,10 +213,10 @@ export function formatActivityEntry(
     }
 
     case "ownership_transferred": {
-      const nextOwner = userLabel(details.newOwner?.name);
+      const nextOwner = userLabel(details.newOwner);
       return {
-        summary: `transferred team ownership to ${nextOwner}`,
-        badgeLabel: "Ownership",
+        summary: t(`transferred team ownership to ${nextOwner}`, `نقل ملكية الفريق إلى ${nextOwner}`),
+        badgeLabel: t("Ownership", "الملكية"),
         badgeVariant: "amber",
         projectHref: activeProjectHref,
         taskHref: activeTaskHref,
@@ -201,11 +225,11 @@ export function formatActivityEntry(
 
     case "member_departed":
       return {
-        summary: "left the team (account deleted)",
-        badgeLabel: "Departure",
+        summary: t("left the team (account deleted)", "غادر الفريق بعد حذف حسابه"),
+        badgeLabel: t("Departure", "مغادرة"),
         badgeVariant: "slate",
         detailNote: details.previousRole
-          ? `Previous role: ${formatRoleLabel(details.previousRole)}`
+          ? t(`Previous role: ${formatRoleLabel(details.previousRole)}`, `الدور السابق: ${formatRoleLabel(details.previousRole)}`)
           : undefined,
         projectHref: activeProjectHref,
         taskHref: activeTaskHref,
@@ -213,11 +237,11 @@ export function formatActivityEntry(
 
     case "project_created":
       return {
-        summary: `created project "${projectName}"`,
-        badgeLabel: "Project",
+        summary: t(`created project "${projectName}"`, `أنشأ المشروع «${projectName}»`),
+        badgeLabel: t("Project", "مشروع"),
         badgeVariant: "blue",
         detailNote: details.projectStatus
-          ? `Status: ${formatProjectStatusLabel(details.projectStatus)}`
+          ? t(`Status: ${formatProjectStatusLabel(details.projectStatus)}`, `الحالة: ${formatProjectStatusLabel(details.projectStatus)}`)
           : undefined,
         projectHref: activeProjectHref,
         taskHref: activeTaskHref,
@@ -226,23 +250,23 @@ export function formatActivityEntry(
     case "project_updated": {
       if (details.previousProjectStatus && details.newProjectStatus) {
         const extraFields = details.changedFields?.filter((f) => f !== "status");
-        const formattedExtras = formatChangedFieldsList(extraFields);
+        const formattedExtras = formatChangedFieldsList(extraFields, locale);
         return {
-          summary: `changed project "${projectName}" status from ${formatProjectStatusLabel(details.previousProjectStatus)} to ${formatProjectStatusLabel(details.newProjectStatus)}`,
-          badgeLabel: "Project",
+          summary: t(`changed project "${projectName}" status from ${formatProjectStatusLabel(details.previousProjectStatus)} to ${formatProjectStatusLabel(details.newProjectStatus)}`, `غيّر حالة المشروع «${projectName}» من ${formatProjectStatusLabel(details.previousProjectStatus)} إلى ${formatProjectStatusLabel(details.newProjectStatus)}`),
+          badgeLabel: t("Project", "مشروع"),
           badgeVariant: "blue",
-          detailNote: formattedExtras ? `Also updated: ${formattedExtras}` : undefined,
+          detailNote: formattedExtras ? t(`Also updated: ${formattedExtras}`, `حدّث أيضًا: ${formattedExtras}`) : undefined,
           projectHref: activeProjectHref,
           taskHref: activeTaskHref,
         };
       }
 
-      const fieldsNote = formatChangedFieldsList(details.changedFields);
+      const fieldsNote = formatChangedFieldsList(details.changedFields, locale);
       return {
-        summary: `updated project "${projectName}"`,
-        badgeLabel: "Project",
+        summary: t(`updated project "${projectName}"`, `حدّث المشروع «${projectName}»`),
+        badgeLabel: t("Project", "مشروع"),
         badgeVariant: "blue",
-        detailNote: fieldsNote ? `Updated: ${fieldsNote}` : undefined,
+        detailNote: fieldsNote ? t(`Updated: ${fieldsNote}`, `الحقول المحدّثة: ${fieldsNote}`) : undefined,
         projectHref: activeProjectHref,
         taskHref: activeTaskHref,
       };
@@ -250,8 +274,8 @@ export function formatActivityEntry(
 
     case "project_deleted":
       return {
-        summary: `deleted project "${projectName}"`,
-        badgeLabel: "Project",
+        summary: t(`deleted project "${projectName}"`, `حذف المشروع «${projectName}»`),
+        badgeLabel: t("Project", "مشروع"),
         badgeVariant: "rose",
         projectHref: activeProjectHref,
         taskHref: activeTaskHref,
@@ -260,14 +284,14 @@ export function formatActivityEntry(
     case "task_created": {
       const notes: string[] = [];
       if (details.taskPriority) {
-        notes.push(`Priority: ${TASK_PRIORITY_LABELS[details.taskPriority]}`);
+        notes.push(t(`Priority: ${translateMessage(TASK_PRIORITY_LABELS[details.taskPriority], locale)}`, `الأولوية: ${translateMessage(TASK_PRIORITY_LABELS[details.taskPriority], locale)}`));
       }
       if (details.assignee) {
-        notes.push(`Assigned to ${userLabel(details.assignee.name)}`);
+        notes.push(t(`Assigned to ${userLabel(details.assignee)}`, `أُسندت إلى ${userLabel(details.assignee)}`));
       }
       return {
-        summary: `created task "${taskTitle}"`,
-        badgeLabel: "Task",
+        summary: t(`created task "${taskTitle}"`, `أنشأ المهمة «${taskTitle}»`),
+        badgeLabel: t("Task", "مهمة"),
         badgeVariant: "emerald",
         detailNote: notes.length > 0 ? notes.join(" · ") : undefined,
         projectHref: activeProjectHref,
@@ -277,21 +301,21 @@ export function formatActivityEntry(
 
     case "task_updated": {
       const notes: string[] = [];
-      const fieldsNote = formatChangedFieldsList(details.changedFields);
-      if (fieldsNote) notes.push(`Updated: ${fieldsNote}`);
+      const fieldsNote = formatChangedFieldsList(details.changedFields, locale);
+      if (fieldsNote) notes.push(t(`Updated: ${fieldsNote}`, `الحقول المحدّثة: ${fieldsNote}`));
       if (details.previousTaskStatus && details.newTaskStatus) {
         notes.push(
-          `Status: ${formatTaskStatusLabel(details.previousTaskStatus)} → ${formatTaskStatusLabel(details.newTaskStatus)}`,
+          t(`Status: ${formatTaskStatusLabel(details.previousTaskStatus)} → ${formatTaskStatusLabel(details.newTaskStatus)}`, `الحالة: ${formatTaskStatusLabel(details.previousTaskStatus)} ← ${formatTaskStatusLabel(details.newTaskStatus)}`),
         );
       }
       if (details.newAssignee === null && details.previousAssignee) {
-        notes.push(`Unassigned from ${userLabel(details.previousAssignee.name)}`);
+        notes.push(t(`Unassigned from ${userLabel(details.previousAssignee)}`, `ألغى الإسناد إلى ${userLabel(details.previousAssignee)}`));
       } else if (details.newAssignee) {
-        notes.push(`Assigned to ${userLabel(details.newAssignee.name)}`);
+        notes.push(t(`Assigned to ${userLabel(details.newAssignee)}`, `أُسندت إلى ${userLabel(details.newAssignee)}`));
       }
       return {
-        summary: `updated task "${taskTitle}"`,
-        badgeLabel: "Task",
+        summary: t(`updated task "${taskTitle}"`, `حدّث المهمة «${taskTitle}»`),
+        badgeLabel: t("Task", "مهمة"),
         badgeVariant: "slate",
         detailNote: notes.length > 0 ? notes.join(" · ") : undefined,
         projectHref: activeProjectHref,
@@ -301,18 +325,18 @@ export function formatActivityEntry(
 
     case "task_status_changed":
       return {
-        summary: `moved task "${taskTitle}" from ${formatTaskStatusLabel(details.previousTaskStatus)} to ${formatTaskStatusLabel(details.newTaskStatus)}`,
-        badgeLabel: "Status",
+        summary: t(`moved task "${taskTitle}" from ${formatTaskStatusLabel(details.previousTaskStatus)} to ${formatTaskStatusLabel(details.newTaskStatus)}`, `غيّر حالة المهمة «${taskTitle}» من ${formatTaskStatusLabel(details.previousTaskStatus)} إلى ${formatTaskStatusLabel(details.newTaskStatus)}`),
+        badgeLabel: t("Status", "الحالة"),
         badgeVariant: details.newTaskStatus === "DONE" ? "emerald" : "blue",
         projectHref: activeProjectHref,
         taskHref: activeTaskHref,
       };
 
     case "task_assigned": {
-      const assigneeName = userLabel(details.assignee?.name);
+      const assigneeName = userLabel(details.assignee);
       return {
-        summary: `assigned task "${taskTitle}" to ${assigneeName}`,
-        badgeLabel: "Assigned",
+        summary: t(`assigned task "${taskTitle}" to ${assigneeName}`, `أسند المهمة «${taskTitle}» إلى ${assigneeName}`),
+        badgeLabel: t("Assigned", "إسناد"),
         badgeVariant: "teal",
         projectHref: activeProjectHref,
         taskHref: activeTaskHref,
@@ -320,11 +344,11 @@ export function formatActivityEntry(
     }
 
     case "task_reassigned": {
-      const prevName = userLabel(details.previousAssignee?.name);
-      const nextName = userLabel(details.newAssignee?.name);
+      const prevName = userLabel(details.previousAssignee);
+      const nextName = userLabel(details.newAssignee);
       return {
-        summary: `reassigned task "${taskTitle}" from ${prevName} to ${nextName}`,
-        badgeLabel: "Reassigned",
+        summary: t(`reassigned task "${taskTitle}" from ${prevName} to ${nextName}`, `نقل إسناد المهمة «${taskTitle}» من ${prevName} إلى ${nextName}`),
+        badgeLabel: t("Reassigned", "إعادة إسناد"),
         badgeVariant: "amber",
         projectHref: activeProjectHref,
         taskHref: activeTaskHref,
@@ -333,11 +357,11 @@ export function formatActivityEntry(
 
     case "task_deleted":
       return {
-        summary: `deleted task "${taskTitle}"`,
-        badgeLabel: "Task",
+        summary: t(`deleted task "${taskTitle}"`, `حذف المهمة «${taskTitle}»`),
+        badgeLabel: t("Task", "مهمة"),
         badgeVariant: "rose",
         detailNote: details.previousAssignee
-          ? `Previous assignee: ${userLabel(details.previousAssignee.name)}`
+          ? t(`Previous assignee: ${userLabel(details.previousAssignee)}`, `المكلّف السابق: ${userLabel(details.previousAssignee)}`)
           : undefined,
         projectHref: activeProjectHref,
         taskHref: activeTaskHref,
@@ -345,8 +369,8 @@ export function formatActivityEntry(
 
     case "comment_created":
       return {
-        summary: `commented on task "${taskTitle}"`,
-        badgeLabel: "Comment",
+        summary: t(`commented on task "${taskTitle}"`, `علّق على المهمة «${taskTitle}»`),
+        badgeLabel: t("Comment", "تعليق"),
         badgeVariant: "purple",
         projectHref: activeProjectHref,
         taskHref: activeTaskHref,
@@ -354,8 +378,8 @@ export function formatActivityEntry(
 
     case "comment_updated":
       return {
-        summary: `edited a comment on task "${taskTitle}"`,
-        badgeLabel: "Comment",
+        summary: t(`edited a comment on task "${taskTitle}"`, `عدّل تعليقًا على المهمة «${taskTitle}»`),
+        badgeLabel: t("Comment", "تعليق"),
         badgeVariant: "slate",
         projectHref: activeProjectHref,
         taskHref: activeTaskHref,
@@ -366,11 +390,11 @@ export function formatActivityEntry(
         details.isSelfDelete === false &&
         (details.deletedByRole === "OWNER" || details.deletedByRole === "MANAGER");
       return {
-        summary: `deleted a comment on task "${taskTitle}"`,
-        badgeLabel: "Comment",
+        summary: t(`deleted a comment on task "${taskTitle}"`, `حذف تعليقًا من المهمة «${taskTitle}»`),
+        badgeLabel: t("Comment", "تعليق"),
         badgeVariant: "rose",
         detailNote: isModeration
-          ? `Moderated by ${formatRoleLabel(details.deletedByRole)}`
+          ? t(`Moderated by ${formatRoleLabel(details.deletedByRole)}`, `حذف التعليق بصفته ${formatRoleLabel(details.deletedByRole)}`)
           : undefined,
         projectHref: activeProjectHref,
         taskHref: activeTaskHref,

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/features/i18n/language";
 import { useState } from "react";
 import { Loader2, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,6 +17,7 @@ export function CommentCompose({
   serverError,
   onSubmit,
 }: CommentComposeProps) {
+  const { t, message } = useLanguage();
   const [content, setContent] = useState("");
   const [validationError, setValidationError] = useState<string | null>(null);
 
@@ -53,15 +55,16 @@ export function CommentCompose({
         htmlFor="task-comment-compose"
         className="text-xs font-medium text-slate-700 dark:text-slate-200"
       >
-        Add a comment
+        {t("Add a comment", "أضف تعليقًا")}
       </label>
       <textarea
         id="task-comment-compose"
+        dir="auto"
         name="commentContent"
         rows={3}
         value={content}
         disabled={isSubmitting}
-        placeholder="Write a comment for your team…"
+        placeholder={t("Write a comment for your team…", "اكتب تعليقًا لفريقك…")}
         onChange={(event) => {
           setContent(event.target.value);
           if (validationError) setValidationError(null);
@@ -83,7 +86,7 @@ export function CommentCompose({
               role="alert"
               className="text-xs text-rose-600 dark:text-rose-400"
             >
-              {displayedError}
+              {message(displayedError)}
             </p>
           ) : trimmedLength >= 1600 || isOverLimit ? (
             <p
@@ -94,14 +97,14 @@ export function CommentCompose({
                   : "text-slate-600 dark:text-slate-400"
               }`}
             >
-              {trimmedLength}/{COMMENT_MAX_LENGTH} characters
+              <bdi dir="ltr">{trimmedLength}/{COMMENT_MAX_LENGTH}</bdi> {t("characters", "حرفًا")}
             </p>
           ) : (
             <span
               id="task-comment-compose-hint"
               className="text-[11px] text-slate-600 dark:text-slate-400"
             >
-              Max {COMMENT_MAX_LENGTH} characters
+              {t(`Max ${COMMENT_MAX_LENGTH} characters`, `الحد الأقصى ${COMMENT_MAX_LENGTH} حرف`)}
             </span>
           )}
         </div>
@@ -114,13 +117,13 @@ export function CommentCompose({
         >
           {isSubmitting ? (
             <>
-              <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" aria-hidden="true" />
-              <span>Posting…</span>
+              <Loader2 className="h-3.5 w-3.5 me-1.5 animate-spin" aria-hidden="true" />
+              <span>{t("Posting…", "جارٍ النشر…")}</span>
             </>
           ) : (
             <>
-              <Send className="h-3.5 w-3.5 mr-1.5" aria-hidden="true" />
-              <span>Post Comment</span>
+              <Send className="rtl:-scale-x-100 h-3.5 w-3.5 me-1.5" aria-hidden="true" />
+              <span>{t("Post Comment", "نشر التعليق")}</span>
             </>
           )}
         </Button>

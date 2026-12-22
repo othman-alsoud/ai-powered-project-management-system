@@ -1,3 +1,5 @@
+import { ThemeCycleButton } from "@/features/theme/components/theme-toggle";
+import { LanguageToggle, T } from "@/features/i18n/language";
 import type { Metadata } from "next";
 import { Logo } from "@/components/brand/logo";
 import { ShieldCheck } from "lucide-react";
@@ -29,9 +31,13 @@ export default function AuthLayout({
       {/* Top Header */}
       <header className="relative z-10 flex h-16 w-full items-center justify-between border-b border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 px-4 sm:px-8 backdrop-blur-md">
         <Logo size="md" />
-        <div className="flex items-center gap-2 rounded-full border border-teal-200/60 dark:border-teal-800/60 bg-teal-50/60 dark:bg-teal-950/40 px-3 py-1 text-xs text-teal-700 dark:text-teal-300 shadow-2xs">
-          <ShieldCheck className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
-          <span className="font-medium">256-bit TLS Encrypted</span>
+        <div className="flex items-center gap-1 sm:gap-3">
+          <div className="hidden sm:flex items-center gap-2 rounded-full border border-teal-200/60 dark:border-teal-800/60 bg-teal-50/60 dark:bg-teal-950/40 px-3 py-1 text-xs text-teal-700 dark:text-teal-300 shadow-2xs">
+            <ShieldCheck aria-hidden="true" className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
+            <span className="font-medium"><T en="256-bit TLS Encrypted" ar="اتصال مشفّر بتقنية TLS بطول 256 بت" /></span>
+          </div>
+          <LanguageToggle />
+          <ThemeCycleButton />
         </div>
       </header>
 
@@ -41,9 +47,9 @@ export default function AuthLayout({
       </div>
 
       {/* Minimal Footer */}
-      <footer className="relative z-10 flex h-12 w-full items-center justify-between border-t border-slate-200/80 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 px-6 text-xs text-slate-500 dark:text-slate-400">
-        <span>Polaris Multi-tenant Workspace &bull; Version 1.3</span>
-        <span>Swiss Precision Structure &bull; Nordic Calm</span>
+      <footer className="relative z-10 flex min-h-12 w-full flex-wrap items-center justify-between gap-2 py-2 border-t border-slate-200/80 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 px-6 text-xs text-slate-500 dark:text-slate-400">
+        <span><T en="Polaris Multi-tenant Workspace • Version 1.3" ar="مساحة عمل Polaris للفرق • الإصدار 1.3" /></span>
+        <span><T en="Swiss Precision Structure • Nordic Calm" ar="الدقة السويسرية • الهدوء الإسكندنافي" /></span>
       </footer>
     </div>
   );

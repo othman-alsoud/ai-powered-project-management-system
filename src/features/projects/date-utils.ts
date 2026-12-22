@@ -1,11 +1,15 @@
 const UTC_DATE_REGEX = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-const UTC_DATE_FORMATTER = new Intl.DateTimeFormat("en-US", {
+const UTC_DATE_OPTIONS: Intl.DateTimeFormatOptions = {
   month: "short",
   day: "numeric",
   year: "numeric",
   timeZone: "UTC",
-});
+};
+const UTC_DATE_FORMATTERS = {
+  en: new Intl.DateTimeFormat("en-US", UTC_DATE_OPTIONS),
+  ar: new Intl.DateTimeFormat("ar", UTC_DATE_OPTIONS),
+};
 
 /**
  * Parses a YYYY-MM-DD date string strictly into a UTC midnight Date.
@@ -56,11 +60,14 @@ export function toUtcDateInputValue(date: Date | null | undefined): string {
 /**
  * Formats a date-only project value strictly in UTC to avoid timezone day shifts.
  */
-export function formatUtcDateLabel(date: Date | null | undefined): string | null {
+export function formatUtcDateLabel(
+  date: Date | null | undefined,
+  locale: "en" | "ar" = "en",
+): string | null {
   if (!date || Number.isNaN(date.getTime())) {
     return null;
   }
-  return UTC_DATE_FORMATTER.format(date);
+  return UTC_DATE_FORMATTERS[locale].format(date);
 }
 
 /**

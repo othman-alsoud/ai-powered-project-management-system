@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/features/i18n/language";
 import { useRef, useState, useTransition } from "react";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -70,6 +71,7 @@ function TaskFormDialogBody({
   onClose,
   onSuccess,
 }: TaskFormDialogProps) {
+  const { t, message } = useLanguage();
   const initialProjectId =
     task?.projectId ?? defaultProjectId ?? projects[0]?.id ?? "";
 
@@ -177,19 +179,19 @@ function TaskFormDialogBody({
             id="task-form-dialog-title"
             className="text-base font-semibold text-slate-900 dark:text-slate-100"
           >
-            {mode === "create" ? "Create Task" : "Edit Task"}
+            {mode === "create" ? t("Create Task", "إنشاء مهمة") : t("Edit Task", "تعديل المهمة")}
           </h2>
           <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
             {mode === "create"
-              ? "Add a task to a team project and optionally assign an owner."
-              : "Update task details, workflow status, priority, or assignee."}
+              ? t("Add a task to a team project and optionally assign an owner.", "أضف مهمة إلى مشروع الفريق. يمكنك إسنادها إلى أحد الأعضاء.")
+              : t("Update task details, workflow status, priority, or assignee.", "عدّل تفاصيل المهمة أو حالتها أو أولويتها أو المسؤول عنها.")}
           </p>
         </div>
         <button
           type="button"
           onClick={() => attemptCloseTaskFormDialog(isPending, onClose)}
           disabled={isPending}
-          aria-label="Close dialog"
+          aria-label={t("Close dialog", "إغلاق النافذة")}
           className="inline-flex min-h-[44px] min-w-[44px] md:min-h-[36px] md:min-w-[36px] items-center justify-center rounded-lg p-1.5 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 disabled:opacity-50"
         >
           <X className="h-4 w-4" aria-hidden="true" />
@@ -202,7 +204,7 @@ function TaskFormDialogBody({
             role="alert"
             className="rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/50 px-3.5 py-2.5 text-xs text-rose-700 dark:text-rose-300"
           >
-            {errorMessage}
+            {message(errorMessage)}
           </div>
         ) : null}
 
@@ -211,7 +213,7 @@ function TaskFormDialogBody({
             htmlFor="task-project"
             className="text-xs font-medium text-slate-700 dark:text-slate-200"
           >
-            Project{" "}
+            {t("Project", "المشروع")}{" "}
             <span aria-hidden="true" className="text-rose-600 dark:text-rose-400">
               *
             </span>
@@ -230,7 +232,7 @@ function TaskFormDialogBody({
             className="h-10 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-700/30 focus:border-teal-700 dark:focus:ring-teal-400/30 dark:focus:border-teal-400"
           >
             {projects.map((project) => (
-              <option key={project.id} value={project.id}>
+              <option dir="auto" key={project.id} value={project.id}>
                 {project.name}
               </option>
             ))}
@@ -241,7 +243,7 @@ function TaskFormDialogBody({
               role="alert"
               className="text-xs text-rose-600 dark:text-rose-400"
             >
-              {fieldErrors.projectId[0]}
+              {message(fieldErrors.projectId[0])}
             </p>
           ) : null}
         </div>
@@ -251,7 +253,7 @@ function TaskFormDialogBody({
             htmlFor="task-title"
             className="text-xs font-medium text-slate-700 dark:text-slate-200"
           >
-            Title{" "}
+            {t("Title", "العنوان")}{" "}
             <span aria-hidden="true" className="text-rose-600 dark:text-rose-400">
               *
             </span>
@@ -259,6 +261,7 @@ function TaskFormDialogBody({
           <input
             ref={titleInputRef}
             id="task-title"
+            dir="auto"
             type="text"
             required
             aria-required="true"
@@ -266,7 +269,7 @@ function TaskFormDialogBody({
             value={title}
             onChange={(event) => setTitle(event.target.value)}
             disabled={isPending}
-            placeholder="e.g. Implement OAuth callback validation"
+            placeholder={t("e.g. Implement OAuth callback validation", "مثل إعداد التحقق من طلبات OAuth")}
             aria-invalid={Boolean(fieldErrors.title?.[0])}
             aria-describedby={
               fieldErrors.title?.[0] ? "task-title-error" : undefined
@@ -279,7 +282,7 @@ function TaskFormDialogBody({
               role="alert"
               className="text-xs text-rose-600 dark:text-rose-400"
             >
-              {fieldErrors.title[0]}
+              {message(fieldErrors.title[0])}
             </p>
           ) : null}
         </div>
@@ -289,16 +292,17 @@ function TaskFormDialogBody({
             htmlFor="task-description"
             className="text-xs font-medium text-slate-700 dark:text-slate-200"
           >
-            Description
+            {t("Description", "الوصف")}
           </label>
           <textarea
             id="task-description"
+            dir="auto"
             rows={3}
             maxLength={TASK_DESCRIPTION_MAX_LENGTH}
             value={description}
             onChange={(event) => setDescription(event.target.value)}
             disabled={isPending}
-            placeholder="Optional acceptance criteria or context"
+            placeholder={t("Optional acceptance criteria or context", "معايير القبول أو تفاصيل إضافية (اختياري)")}
             aria-invalid={Boolean(fieldErrors.description?.[0])}
             aria-describedby={
               fieldErrors.description?.[0] ? "task-description-error" : undefined
@@ -311,7 +315,7 @@ function TaskFormDialogBody({
               role="alert"
               className="text-xs text-rose-600 dark:text-rose-400"
             >
-              {fieldErrors.description[0]}
+              {message(fieldErrors.description[0])}
             </p>
           ) : null}
         </div>
@@ -322,7 +326,7 @@ function TaskFormDialogBody({
               htmlFor="task-status"
               className="text-xs font-medium text-slate-700 dark:text-slate-200"
             >
-              Status
+              {t("Status", "الحالة")}
             </label>
             <select
               id="task-status"
@@ -335,7 +339,7 @@ function TaskFormDialogBody({
             >
               {TASK_STATUS_VALUES.map((value) => (
                 <option key={value} value={value}>
-                  {TASK_STATUS_LABELS[value]}
+                  {message(TASK_STATUS_LABELS[value])}
                 </option>
               ))}
             </select>
@@ -346,7 +350,7 @@ function TaskFormDialogBody({
               htmlFor="task-priority"
               className="text-xs font-medium text-slate-700 dark:text-slate-200"
             >
-              Priority
+              {t("Priority", "الأولوية")}
             </label>
             <select
               id="task-priority"
@@ -359,7 +363,7 @@ function TaskFormDialogBody({
             >
               {TASK_PRIORITY_VALUES.map((value) => (
                 <option key={value} value={value}>
-                  {TASK_PRIORITY_LABELS[value]}
+                  {message(TASK_PRIORITY_LABELS[value])}
                 </option>
               ))}
             </select>
@@ -372,7 +376,7 @@ function TaskFormDialogBody({
               htmlFor="task-assignee"
               className="text-xs font-medium text-slate-700 dark:text-slate-200"
             >
-              Assignee
+              {t("Assignee", "المسؤول")}
             </label>
             <select
               id="task-assignee"
@@ -387,12 +391,10 @@ function TaskFormDialogBody({
               }
               className="h-10 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-teal-700/30 focus:border-teal-700 dark:focus:ring-teal-400/30 dark:focus:border-teal-400"
             >
-              <option value="">Unassigned</option>
+              <option value="">{t("Unassigned", "غير مسندة")}</option>
               {members.map((member) => (
-                <option key={member.id} value={member.id}>
-                  {member.name
-                    ? `${member.name} (${member.role})`
-                    : `${member.email} (${member.role})`}
+                <option dir="auto" key={member.id} value={member.id}>
+                  {`${member.name || member.email} (${message(member.role)})`}
                 </option>
               ))}
             </select>
@@ -402,7 +404,7 @@ function TaskFormDialogBody({
                 role="alert"
                 className="text-xs text-rose-600 dark:text-rose-400"
               >
-                {fieldErrors.assignedToId[0]}
+                {message(fieldErrors.assignedToId[0])}
               </p>
             ) : null}
           </div>
@@ -412,7 +414,7 @@ function TaskFormDialogBody({
               htmlFor="task-due-date"
               className="text-xs font-medium text-slate-700 dark:text-slate-200"
             >
-              Due Date
+              {t("Due Date", "تاريخ الاستحقاق")}
             </label>
             <input
               id="task-due-date"
@@ -432,7 +434,7 @@ function TaskFormDialogBody({
                 role="alert"
                 className="text-xs text-rose-600 dark:text-rose-400"
               >
-                {fieldErrors.dueDate[0]}
+                {message(fieldErrors.dueDate[0])}
               </p>
             ) : null}
           </div>
@@ -445,10 +447,10 @@ function TaskFormDialogBody({
             onClick={() => attemptCloseTaskFormDialog(isPending, onClose)}
             disabled={isPending}
           >
-            Cancel
+            {t("Cancel", "إلغاء")}
           </Button>
           <Button type="submit" isLoading={isPending} disabled={projects.length === 0}>
-            {mode === "create" ? "Create Task" : "Save Changes"}
+            {mode === "create" ? t("Create Task", "إنشاء مهمة") : t("Save Changes", "حفظ التغييرات")}
           </Button>
         </div>
       </form>

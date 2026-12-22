@@ -87,6 +87,22 @@ flowchart LR
 
 ---
 
+## Phase 5 — Milestone 5.1: Workspace AI Assistant (Active / Approved Extension)
+
+Ship the team-scoped assistant, including live Prisma queries, role checks, bilingual responses and accessible confirmation controls.
+
+### Milestone 5.2: Assistant Project Management, Task Updates, Comments & Activity (Active / Approved Extension)
+
+Extend the workspace assistant with role-gated project and task edits, assignment filters, confirmed comments and bounded activity and thread summaries. Keep destructive actions in the existing dialogs.
+
+### Milestone 5.3: User-Selectable Dark Mode & Theme Persistence (Active / Approved Extension)
+
+Offer Light, Dark and System across public, authentication, account and workspace views. Persist the choice in browser storage, synchronize tabs and apply the theme before paint. Preserve static public routes and verify WCAG 2.1 AA in both color schemes.
+
+### Milestone 5.4: Arabic and English interface
+
+Support switching between Arabic and English across the website, including the workspace and assistant controls. Remember the browser preference, mirror directional layout for Arabic, preserve user content and verify accessibility in both themes. See the [implementation plan](superpowers/plans/2026-12-19-arabic-english.md).
+
 ## 7. Open Questions & Pending Decisions
 
 > [!WARNING]

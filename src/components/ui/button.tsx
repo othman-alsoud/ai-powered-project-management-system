@@ -1,4 +1,5 @@
 import * as React from "react";
+import { T } from "@/features/i18n/language";
 import { Loader2 } from "lucide-react";
 
 export interface ButtonProps
@@ -59,7 +60,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         {isLoading ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin shrink-0" aria-hidden="true" />
-            <span>{typeof children === "string" ? children : "Loading..."}</span>
+            <span>{typeof children === "string" ? children : <T en="Loading..." ar="جارٍ التحميل…" />}</span>
           </>
         ) : (
           <>

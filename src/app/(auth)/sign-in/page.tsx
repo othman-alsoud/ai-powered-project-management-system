@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/features/i18n/language";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useRef, useState } from "react";
@@ -37,6 +38,7 @@ function getField(form: FormData, name: string): string | null {
 }
 
 function SignInContent() {
+  const { t, message } = useLanguage();
   const searchParams = useSearchParams();
   const rawRedirect = searchParams.get("redirectTo");
   // Prevent open redirect vulnerabilities: only allow relative paths starting with a single '/'
@@ -146,23 +148,23 @@ function SignInContent() {
       className="flex w-full items-center justify-center py-6 sm:py-10"
     >
       {/* Precision Swiss Auth Card */}
-      <div className="relative w-full max-w-md rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 sm:p-10 shadow-lg shadow-slate-900/5">
+      <div className="relative w-full max-w-md rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 min-[375px]:p-8 sm:p-10 shadow-lg shadow-slate-900/5">
         {/* Subtle top teal accent border */}
         <div className="absolute top-0 inset-x-0 h-1 bg-linear-to-r from-teal-500 via-teal-600 to-emerald-500 rounded-t-2xl" />
 
         {/* Card Header */}
         <div className="flex flex-col gap-2">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-1">
             <Badge variant="teal" dot size="sm">
-              Authentication
+              {t("Authentication", "تسجيل الدخول")}
             </Badge>
-            <span className="text-xs text-slate-600 dark:text-slate-400 font-mono">Workspace 1.3</span>
+            <span className="text-xs text-slate-600 dark:text-slate-400 font-mono">{t("Workspace 1.3", "مساحة العمل 1.3")}</span>
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-            Welcome back
+            {t("Welcome back", "مرحبًا بعودتك")}
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400">
-            Sign in to your Polaris workspace to access your projects and tasks.
+            {t("Sign in to your Polaris workspace to access your projects and tasks.", "سجّل الدخول إلى مساحة عملك في Polaris للوصول إلى مشاريعك ومهامك.")}
           </p>
         </div>
 
@@ -173,7 +175,7 @@ function SignInContent() {
             className="mt-5 flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 dark:border-red-900/60 dark:bg-red-950/40 p-3.5 text-sm text-red-700 dark:text-red-300"
           >
             <AlertCircle className="h-5 w-5 shrink-0 text-red-600 dark:text-red-400 mt-0.5" aria-hidden="true" />
-            <span className="leading-snug">{globalError}</span>
+            <span className="leading-snug">{message(globalError)}</span>
           </div>
         )}
 
@@ -185,16 +187,21 @@ function SignInContent() {
           >
             <div className="flex items-center gap-2 font-semibold">
               <AlertCircle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
-              <span>Email verification required</span>
+              <span>{t("Email verification required", "يجب التحقق من بريدك الإلكتروني")}</span>
             </div>
             <p className="mt-1 text-xs text-amber-800 dark:text-amber-300 leading-relaxed">
-              Your email address has not been verified yet. Check your inbox for the verification link.
+              {t("Your email address has not been verified yet. Check your inbox for the verification link.", "لم يتم التحقق من بريدك الإلكتروني بعد. افتح صندوق الوارد للعثور على رابط التحقق.")}
             </p>
             <div className="mt-3 pt-2.5 border-t border-amber-200/60 dark:border-amber-800/60">
+              {state.resendState === "failed" && (
+                <p role="alert" className="mb-2">
+                  {message("Failed to send verification email. Please try again later.")}
+                </p>
+              )}
               {state.resendState === "sent" ? (
                 <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
                   <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                  Verification link sent! Check your inbox.
+                  {t("Verification link sent! Check your inbox.", "أرسلنا رابط التحقق. راجع صندوق الوارد.")}
                 </span>
               ) : (
                 <button
@@ -203,7 +210,7 @@ function SignInContent() {
                   disabled={state.resendState === "resending"}
                   className="inline-flex min-h-[44px] md:min-h-0 items-center text-xs font-semibold text-teal-700 dark:text-teal-400 underline hover:text-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 rounded-sm disabled:opacity-50 cursor-pointer"
                 >
-                  {state.resendState === "resending" ? "Sending link..." : "Resend verification email"}
+                  {state.resendState === "resending" ? t("Sending link...", "جارٍ إرسال الرابط…") : t("Resend verification email", "إعادة إرسال رسالة التحقق")}
                 </button>
               )}
             </div>
@@ -214,7 +221,7 @@ function SignInContent() {
         <form
           onSubmit={handleSubmit}
           noValidate
-          aria-label="Sign-in form"
+          aria-label={t("Sign-in form", "نموذج تسجيل الدخول")}
           className="mt-6 flex flex-col gap-4.5"
         >
           {/* Email Field */}
@@ -223,14 +230,15 @@ function SignInContent() {
               htmlFor="email"
               className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300"
             >
-              Email address <span aria-hidden="true" className="text-rose-600 dark:text-rose-400">*</span>
+              {t("Email address", "البريد الإلكتروني")} <span aria-hidden="true" className="text-rose-600 dark:text-rose-400">*</span>
             </label>
-            <div className="relative">
-              <Mail className="absolute left-3.5 top-3 h-4 w-4 text-slate-500 dark:text-slate-400 pointer-events-none" aria-hidden="true" />
+            <div className="relative" dir="ltr">
+              <Mail className="absolute start-3.5 top-3 h-4 w-4 text-slate-500 dark:text-slate-400 pointer-events-none" aria-hidden="true" />
               <input
                 id="email"
                 name="email"
                 type="email"
+                dir="ltr"
                 autoComplete="email"
                 required
                 disabled={isSubmitting}
@@ -238,7 +246,7 @@ function SignInContent() {
                 aria-invalid={Boolean(fieldErrors.email)}
                 aria-describedby={fieldErrors.email ? "email-error" : undefined}
                 className={[
-                  "h-10 w-full pl-10 pr-3.5 rounded-lg border bg-white dark:bg-slate-800/80 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400",
+                  "h-10 w-full ps-10 pe-3.5 rounded-lg border bg-white dark:bg-slate-800/80 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400",
                   "transition-all duration-150",
                   "focus:outline-none focus:ring-2 focus:ring-teal-700/25 focus:border-teal-700 dark:focus:ring-teal-400/25 dark:focus:border-teal-400",
                   "disabled:cursor-not-allowed disabled:bg-slate-100 dark:disabled:bg-slate-800 disabled:opacity-60",
@@ -252,33 +260,34 @@ function SignInContent() {
             {fieldErrors.email && (
               <p id="email-error" role="alert" className="text-xs text-red-600 dark:text-red-400 flex items-center gap-1 mt-0.5">
                 <AlertCircle className="h-3 w-3 shrink-0" aria-hidden="true" />
-                {fieldErrors.email}
+                {message(fieldErrors.email)}
               </p>
             )}
           </div>
 
           {/* Password Field */}
           <div className="flex flex-col gap-1.5">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-1">
               <label
                 htmlFor="password"
                 className="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300"
               >
-                Password <span aria-hidden="true" className="text-rose-600 dark:text-rose-400">*</span>
+                {t("Password", "كلمة المرور")} <span aria-hidden="true" className="text-rose-600 dark:text-rose-400">*</span>
               </label>
               <Link
                 href="/forgot-password"
                 className="text-xs font-medium text-teal-700 dark:text-teal-400 hover:text-teal-800 dark:hover:text-teal-300 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 rounded-sm"
               >
-                Forgot password?
+                {t("Forgot password?", "نسيت كلمة المرور؟")}
               </Link>
             </div>
-            <div className="relative">
-              <Lock className="absolute left-3.5 top-3 h-4 w-4 text-slate-500 dark:text-slate-400 pointer-events-none" aria-hidden="true" />
+            <div className="relative" dir="ltr">
+              <Lock className="absolute start-3.5 top-3 h-4 w-4 text-slate-500 dark:text-slate-400 pointer-events-none" aria-hidden="true" />
               <input
                 id="password"
                 name="password"
                 type={showPassword ? "text" : "password"}
+                dir="ltr"
                 autoComplete="current-password"
                 required
                 disabled={isSubmitting}
@@ -286,7 +295,7 @@ function SignInContent() {
                 aria-invalid={Boolean(fieldErrors.password)}
                 aria-describedby={fieldErrors.password ? "password-error" : undefined}
                 className={[
-                  "h-10 w-full pl-10 pr-12 rounded-lg border bg-white dark:bg-slate-800/80 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400",
+                  "h-10 w-full ps-10 pe-12 rounded-lg border bg-white dark:bg-slate-800/80 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400",
                   "transition-all duration-150",
                   "focus:outline-none focus:ring-2 focus:ring-teal-700/25 focus:border-teal-700 dark:focus:ring-teal-400/25 dark:focus:border-teal-400",
                   "disabled:cursor-not-allowed disabled:bg-slate-100 dark:disabled:bg-slate-800 disabled:opacity-60",
@@ -298,9 +307,9 @@ function SignInContent() {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-label={showPassword ? t("Hide password", "إخفاء كلمة المرور") : t("Show password", "إظهار كلمة المرور")}
                 aria-pressed={showPassword}
-                className="absolute right-0.5 top-1/2 -translate-y-1/2 inline-flex min-h-[44px] min-w-[44px] md:min-h-[36px] md:min-w-[36px] items-center justify-center text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 cursor-pointer"
+                className="absolute end-0.5 top-1/2 -translate-y-1/2 inline-flex min-h-[44px] min-w-[44px] md:min-h-[36px] md:min-w-[36px] items-center justify-center text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 cursor-pointer"
               >
                 {showPassword ? (
                   <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -312,7 +321,7 @@ function SignInContent() {
             {fieldErrors.password && (
               <p id="password-error" role="alert" className="text-xs text-red-600 dark:text-red-400 flex items-center gap-1 mt-0.5">
                 <AlertCircle className="h-3 w-3 shrink-0" aria-hidden="true" />
-                {fieldErrors.password}
+                {message(fieldErrors.password)}
               </p>
             )}
           </div>
@@ -327,7 +336,7 @@ function SignInContent() {
               className="h-4 w-4 rounded border-slate-300 text-teal-700 focus:ring-teal-700 accent-teal-700 cursor-pointer"
             />
             <label htmlFor="rememberMe" className="text-xs text-slate-600 dark:text-slate-400 cursor-pointer">
-              Remember me for 30 days
+              {t("Remember me for 30 days", "تذكّرني لمدة 30 يومًا")}
             </label>
           </div>
 
@@ -337,17 +346,17 @@ function SignInContent() {
             disabled={isSubmitting}
             aria-disabled={isSubmitting}
             aria-busy={isSubmitting}
-            className="mt-1 inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-teal-700 hover:bg-teal-800 active:bg-teal-900 text-white font-medium shadow-sm hover:shadow transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+            className="mt-1 inline-flex min-h-11 md:min-h-10 w-full items-center justify-center gap-2 rounded-lg bg-teal-700 hover:bg-teal-800 active:bg-teal-900 text-white font-medium shadow-sm hover:shadow transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
           >
             {isSubmitting ? (
               <span className="flex items-center gap-2">
                 <Loader2 className="h-4 w-4 animate-spin shrink-0" aria-hidden="true" />
-                Signing in...
+                {t("Signing in...", "جارٍ تسجيل الدخول…")}
               </span>
             ) : (
               <>
-                <span>Sign in to Workspace</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <span>{t("Sign in to Workspace", "تسجيل الدخول إلى مساحة العمل")}</span>
+                <ArrowRight className="rtl:rotate-180 h-4 w-4" aria-hidden="true" />
               </>
             )}
           </button>
@@ -357,7 +366,7 @@ function SignInContent() {
         <div className="relative my-6 flex items-center justify-center">
           <div className="w-full border-t border-slate-200 dark:border-slate-800" />
           <span className="absolute bg-white dark:bg-slate-900 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-            or continue with
+            {t("or continue with", "أو تابع باستخدام")}
           </span>
         </div>
 
@@ -366,7 +375,7 @@ function SignInContent() {
           type="button"
           onClick={handleGoogleSignIn}
           disabled={isSubmitting}
-          className="inline-flex h-10 w-full items-center justify-center gap-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/60 px-4 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-2xs hover:border-slate-400 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+          className="inline-flex min-h-11 md:min-h-10 w-full items-center justify-center gap-2.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/60 px-4 text-sm font-medium text-slate-700 dark:text-slate-200 shadow-2xs hover:border-slate-400 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
         >
           <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
             <path
@@ -386,17 +395,17 @@ function SignInContent() {
               d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.35 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"
             />
           </svg>
-          <span>Sign in with Google</span>
+          <span>{t("Sign in with Google", "تسجيل الدخول باستخدام Google")}</span>
         </button>
 
         {/* Footer Link */}
         <p className="mt-6 text-center text-xs text-slate-600 dark:text-slate-400">
-          Don&apos;t have an account?{" "}
+          {t("Don't have an account?", "ليس لديك حساب؟")}{" "}
           <Link
             href="/sign-up"
             className="font-semibold text-teal-700 dark:text-teal-400 hover:text-teal-800 dark:hover:text-teal-300 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 rounded-sm"
           >
-            Create an account
+            {t("Create an account", "إنشاء حساب")}
           </Link>
         </p>
       </div>
@@ -405,6 +414,7 @@ function SignInContent() {
 }
 
 export default function SignInPage() {
+  const { t } = useLanguage();
   return (
     <Suspense
       fallback={
@@ -417,7 +427,7 @@ export default function SignInPage() {
               className="h-6 w-6 animate-spin rounded-full border-2 border-teal-700 border-t-transparent"
               aria-hidden="true"
             />
-            <span className="sr-only">Loading sign-in page…</span>
+            <span className="sr-only">{t("Loading sign-in page…", "جارٍ تحميل صفحة تسجيل الدخول…")}</span>
           </div>
         </main>
       }

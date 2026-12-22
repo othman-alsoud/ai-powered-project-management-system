@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/features/i18n/language";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MessageSquare, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -50,6 +51,7 @@ export function CommentThread({
   onMutated,
   onBusyChange,
 }: CommentThreadProps) {
+  const { t, message } = useLanguage();
   const hasInitialThread = initialThread !== undefined && initialThread !== null;
 
   const [thread, setThread] = useState<CommentThreadResult | null>(
@@ -224,7 +226,7 @@ export function CommentThread({
 
   return (
     <section
-      aria-label="Task comments"
+      aria-label={t("Task comments", "تعليقات المهمة")}
       className="flex flex-col gap-3 border-t border-slate-200 dark:border-slate-800 pt-4"
     >
       <div className="flex items-center justify-between gap-2">
@@ -234,7 +236,7 @@ export function CommentThread({
             aria-hidden="true"
           />
           <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-            {`Comments (${commentCount})`}
+            {t(`Comments (${commentCount})`, `التعليقات (${commentCount})`)}
           </h3>
         </div>
         {!isLoading && thread ? (
@@ -243,7 +245,7 @@ export function CommentThread({
             variant="ghost"
             size="sm"
             disabled={isAnyMutating}
-            aria-label="Refresh comments"
+            aria-label={t("Refresh comments", "تحديث التعليقات")}
             onClick={() => void fetchComments()}
             className="min-h-[44px] min-w-[44px] md:min-h-[28px] md:min-w-[28px] px-2 text-xs text-slate-600 dark:text-slate-400"
           >
@@ -257,7 +259,7 @@ export function CommentThread({
           role="alert"
           className="rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/50 px-3 py-2 text-xs text-rose-700 dark:text-rose-300"
         >
-          {actionError}
+          {message(actionError)}
         </div>
       ) : null}
 
@@ -268,14 +270,14 @@ export function CommentThread({
           aria-live="polite"
           className="rounded-lg border border-dashed border-slate-200 dark:border-slate-800 px-4 py-5 text-center text-xs text-slate-600 dark:text-slate-400"
         >
-          Loading comments…
+          {t("Loading comments…", "جارٍ تحميل التعليقات…")}
         </div>
       ) : loadError && !thread ? (
         <div
           role="alert"
           className="rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/50 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
         >
-          <p className="text-xs text-rose-700 dark:text-rose-300">{loadError}</p>
+          <p className="text-xs text-rose-700 dark:text-rose-300">{message(loadError)}</p>
           <Button
             type="button"
             variant="outline"
@@ -283,12 +285,12 @@ export function CommentThread({
             onClick={() => void fetchComments()}
             className="min-h-[44px] sm:min-h-[32px] shrink-0"
           >
-            Retry
+            {t("Retry", "إعادة المحاولة")}
           </Button>
         </div>
       ) : thread && thread.comments.length === 0 ? (
         <div className="rounded-lg border border-dashed border-slate-200 dark:border-slate-800 px-4 py-5 text-center text-xs text-slate-600 dark:text-slate-400">
-          No comments yet. Be the first to comment.
+          {t("No comments yet. Be the first to comment.", "لا توجد تعليقات بعد. أضف أول تعليق.")}
         </div>
       ) : thread ? (
         <>
@@ -297,7 +299,7 @@ export function CommentThread({
               role="alert"
               className="rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/50 px-3 py-2 text-xs text-rose-700 dark:text-rose-300 flex items-center justify-between gap-2"
             >
-              <span>{loadError}</span>
+              <span>{message(loadError)}</span>
               <Button
                 type="button"
                 variant="outline"
@@ -305,18 +307,21 @@ export function CommentThread({
                 onClick={() => void fetchComments()}
                 className="min-h-[36px] sm:min-h-[28px]"
               >
-                Retry
+                {t("Retry", "إعادة المحاولة")}
               </Button>
             </div>
           ) : null}
 
           {thread.isCapped ? (
             <p className="text-[11px] text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 rounded-md px-3 py-1.5">
-              {`Showing the newest ${thread.limit ?? COMMENT_THREAD_LIMIT} of ${thread.totalCount} comments.`}
+              {t(
+                `Showing the newest ${thread.limit ?? COMMENT_THREAD_LIMIT} of ${thread.totalCount} comments.`,
+                `نعرض أحدث ${thread.limit ?? COMMENT_THREAD_LIMIT} تعليق من أصل ${thread.totalCount}.`,
+              )}
             </p>
           ) : null}
 
-          <div className="flex flex-col gap-2.5 max-h-[300px] overflow-y-auto pr-0.5">
+          <div className="flex flex-col gap-2.5 max-h-[300px] overflow-y-auto pe-0.5">
             {thread.comments.map((comment) => (
               <CommentItem
                 key={comment.id}

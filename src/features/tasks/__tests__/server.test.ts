@@ -176,6 +176,18 @@ describe("tasks server queries", () => {
     expect(result?.id).toBe(TASK_ID);
   });
 
+  it("maps deletion markers without exposing raw author dates or overwriting active names", async () => {
+    mockTaskFindFirst.mockResolvedValue(makeRawTask({
+      createdBy: { id: "inactive", name: "Private", deletedAt: new Date() },
+      updatedBy: { id: "active", name: "Deleted User", deletedAt: null },
+    }));
+    const result = await getTaskById(TASK_ID, TEAM_ID);
+    expect(mockTaskFindFirst.mock.calls.at(-1)?.[0].select.createdBy.select.deletedAt).toBe(true);
+    expect(mockTaskFindFirst.mock.calls.at(-1)?.[0].select.updatedBy.select.deletedAt).toBe(true);
+    expect(result?.createdBy).toEqual({ id: "inactive", name: "Deleted User", isDeleted: true });
+    expect(result?.updatedBy).toEqual({ id: "active", name: "Deleted User" });
+  });
+
   it("getTaskFormOptions loads non-deleted projects and active team members", async () => {
     mockProjectFindMany.mockResolvedValue([
       { id: PROJECT_ID, name: "Core Platform", status: "ACTIVE" },

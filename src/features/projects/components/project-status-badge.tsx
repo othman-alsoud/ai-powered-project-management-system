@@ -1,3 +1,6 @@
+"use client";
+
+import { useLanguage } from "@/features/i18n/language";
 import { Badge, type BadgeProps } from "@/components/ui/badge";
 import type { ProjectStatus } from "../server";
 
@@ -21,11 +24,12 @@ export function ProjectStatusBadge({
   status,
   size = "sm",
 }: ProjectStatusBadgeProps) {
+  const { message } = useLanguage();
   const meta = PROJECT_STATUS_META[status];
 
   return (
     <Badge variant={meta.variant} size={size} dot>
-      {meta.label}
+      {message(meta.label)}
     </Badge>
   );
 }

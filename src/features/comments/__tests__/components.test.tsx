@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import React from "react";
 import { renderToString } from "react-dom/server";
+import { LanguageProvider } from "@/features/i18n/language";
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {},
@@ -58,6 +59,31 @@ const anonymizedComment: CommentItemSummary = {
 };
 
 describe("Comment UI Components", () => {
+  it("translates comment controls and UTC timestamps, preserving author names and content", () => {
+    const html = renderToString(
+      <LanguageProvider locale="ar">
+        <CommentThread
+          teamId={TEAM_ID}
+          taskId={TASK_ID}
+          currentUserId={AUTHOR_ID}
+          currentUserRole="MEMBER"
+          initialThread={{
+            comments: [{ ...ownComment, content: "In Progress", author: { id: AUTHOR_ID, name: "High" } }],
+            totalCount: 1,
+            isCapped: false,
+            limit: COMMENT_THREAD_LIMIT,
+          }}
+        />
+      </LanguageProvider>,
+    );
+    expect(html).toContain('aria-label="تعديل التعليق"');
+    expect(html).toContain("نشر التعليق");
+    expect(html).toContain("نوفمبر");
+    expect(html).toContain("In Progress");
+    expect(html).toContain("High");
+    expect(html).not.toContain("Post Comment");
+  });
+
   it("enforces permission helpers matching REQ-COM-02", () => {
     // Author can edit and delete own comment
     expect(canEditComment(ownComment, AUTHOR_ID)).toBe(true);

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import React from "react";
 import { renderToString } from "react-dom/server";
+import { LanguageProvider } from "@/features/i18n/language";
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {},
@@ -32,6 +33,7 @@ import { TaskKanbanColumn } from "../components/task-kanban-column";
 import {
   TaskKanbanBoard,
   handleKanbanDragEnd,
+  nextKanbanTab,
 } from "../components/task-kanban-board";
 import type {
   TaskSummary,
@@ -125,6 +127,43 @@ const boardTasks: TaskSummary[] = [
 ];
 
 describe("Kanban Board Components", () => {
+  it("navigates status tabs in reading order with mirrored horizontal keys in Arabic", () => {
+    expect(nextKanbanTab(0, "ArrowLeft", true)).toBe("IN_PROGRESS");
+    expect(nextKanbanTab(0, "ArrowRight", true)).toBe("DONE");
+    expect(nextKanbanTab(0, "ArrowRight", false)).toBe("IN_PROGRESS");
+    expect(nextKanbanTab(0, "ArrowLeft", false)).toBe("DONE");
+    expect(nextKanbanTab(0, "ArrowDown", true)).toBe("IN_PROGRESS");
+    expect(nextKanbanTab(2, "Home", true)).toBe("TODO");
+    expect(nextKanbanTab(2, "End", true)).toBe("DONE");
+    expect(nextKanbanTab(2, "Tab", true)).toBeNull();
+  });
+
+  it("localizes Kanban controls but keeps original task names and tab IDs", () => {
+    const html = renderToString(
+      <LanguageProvider locale="ar">
+        <TaskKanbanBoard
+          tasks={boardTasks}
+          currentUserId={USER_MANAGER_ID}
+          currentUserRole="MANAGER"
+          canManageTasks
+          hasProjects
+          pendingTaskIds={[]}
+          onSelectTask={vi.fn()}
+          onMoveTaskStatus={vi.fn()}
+          onQuickCreate={vi.fn()}
+        />
+      </LanguageProvider>,
+    );
+
+    expect(html).toContain('aria-label="أعمدة حالات المهام"');
+    expect(html).toContain('id="kanban-tab-IN_REVIEW"');
+    expect(html).toContain("قيد المراجعة");
+    expect(html).toContain("سحب المهمة Member Assigned Task");
+    expect(html).toContain("Core Platform");
+    expect(html).not.toContain("Drag task");
+    expect(html).not.toContain("No tasks in");
+  });
+
   beforeEach(() => {
     vi.clearAllMocks();
   });

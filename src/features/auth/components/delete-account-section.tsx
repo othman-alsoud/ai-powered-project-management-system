@@ -11,6 +11,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import { useLanguage } from "@/features/i18n/language";
 import { authClient } from "@/lib/auth-client";
 import { publishTeamSyncEvent } from "@/features/teams/lib/team-sync";
 import type { AccountDeletionEligibility } from "../account-server";
@@ -40,6 +41,7 @@ export function DeleteAccountDialog({
   userId,
   hasPasswordAccount,
 }: DeleteAccountDialogProps) {
+  const { t, message } = useLanguage();
   const router = useRouter();
   const isSubmittingRef = useRef(false);
   const cancelButtonRef = useRef<HTMLButtonElement>(null);
@@ -157,10 +159,10 @@ export function DeleteAccountDialog({
                 id="delete-account-dialog-title"
                 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100"
               >
-                Confirm Account Deletion
+                {t("Confirm Account Deletion", "تأكيد حذف الحساب")}
               </h2>
               <p className="text-xs text-slate-600 dark:text-slate-400">
-                This action is permanent and cannot be undone.
+                {t("This action is permanent and cannot be undone.", "لا يمكن التراجع عن حذف الحساب.")}
               </p>
             </div>
           </div>
@@ -168,7 +170,7 @@ export function DeleteAccountDialog({
             type="button"
             onClick={handleClose}
             disabled={isSubmitting}
-            aria-label="Close dialog"
+            aria-label={t("Close dialog", "إغلاق النافذة")}
             className="inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-lg text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 cursor-pointer shrink-0"
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -180,9 +182,12 @@ export function DeleteAccountDialog({
           <div className="flex items-start gap-2.5">
             <AlertTriangle className="h-4 w-4 shrink-0 text-red-600 dark:text-red-400 mt-0.5" aria-hidden="true" />
             <p className="leading-relaxed">
-              Your profile details will be anonymized to{" "}
-              <strong>Deleted User</strong>, your email will be released, and all
-              sessions and sign-in credentials will be permanently removed.
+              {t("Your profile details will be anonymized to", "سيظهر اسمك في السجل باسم")}{" "}
+              <strong>{t("Deleted User", "مستخدم محذوف")}</strong>
+              {t(
+                ", your email will be released, and all sessions and sign-in credentials will be permanently removed.",
+                "، وسيصبح بريدك الإلكتروني متاحًا للتسجيل من جديد، وستُحذف جميع الجلسات وبيانات تسجيل الدخول نهائيًا."
+              )}
             </p>
           </div>
         </div>
@@ -194,15 +199,16 @@ export function DeleteAccountDialog({
                 htmlFor="delete-account-password"
                 className="text-xs font-medium text-slate-700 dark:text-slate-300"
               >
-                Current Password <span aria-hidden="true" className="text-red-600">*</span>
+                {t("Current Password", "كلمة المرور الحالية")} <span aria-hidden="true" className="text-red-600">*</span>
               </label>
               <input
                 id="delete-account-password"
                 type="password"
+                dir="ltr"
                 autoComplete="current-password"
                 required
                 aria-required="true"
-                placeholder="Enter your current password"
+                placeholder={t("Enter your current password", "أدخل كلمة المرور الحالية")}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={isSubmitting}
@@ -218,7 +224,7 @@ export function DeleteAccountDialog({
                   role="alert"
                   className="text-xs text-red-600 dark:text-red-400"
                 >
-                  {fieldErrors.password}
+                  {message(fieldErrors.password)}
                 </p>
               )}
             </div>
@@ -229,11 +235,13 @@ export function DeleteAccountDialog({
               htmlFor="delete-account-confirmation"
               className="text-xs font-medium text-slate-700 dark:text-slate-300"
             >
-              Type <span className="font-mono font-semibold text-red-600 dark:text-red-400">DELETE</span> to confirm{" "}
+              {t("Type", "اكتب")} <bdi dir="ltr" className="font-mono font-semibold text-red-600 dark:text-red-400">DELETE</bdi>{" "}
+              {t("to confirm", "لتأكيد الحذف")}{" "}
               <span aria-hidden="true" className="text-red-600">*</span>
             </label>
             <input
               id="delete-account-confirmation"
+              dir="ltr"
               type="text"
               autoComplete="off"
               required
@@ -256,7 +264,7 @@ export function DeleteAccountDialog({
                 role="alert"
                 className="text-xs text-red-600 dark:text-red-400"
               >
-                {fieldErrors.confirmationPhrase}
+                {message(fieldErrors.confirmationPhrase)}
               </p>
             )}
           </div>
@@ -266,12 +274,12 @@ export function DeleteAccountDialog({
               role="alert"
               className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/60 dark:text-red-300"
             >
-              {error}
+              {message(error)}
             </div>
           )}
 
-          {/* Cancel first (left), Destructive Confirm second (right) */}
-          <div className="flex items-center justify-end gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+          {/* Cancel first, destructive confirmation second */}
+          <div className="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
             <Button
               ref={cancelButtonRef}
               type="button"
@@ -280,7 +288,7 @@ export function DeleteAccountDialog({
               disabled={isSubmitting}
               className="min-h-[44px] sm:min-h-0"
             >
-              Cancel
+              {t("Cancel", "إلغاء")}
             </Button>
             <Button
               type="submit"
@@ -293,7 +301,7 @@ export function DeleteAccountDialog({
               }
               className="min-h-[44px] sm:min-h-0"
             >
-              Delete My Account
+              {t("Delete My Account", "حذف حسابي")}
             </Button>
           </div>
         </form>
@@ -311,6 +319,7 @@ export function DeleteAccountSection({
   userId,
   eligibility,
 }: DeleteAccountSectionProps) {
+  const { t } = useLanguage();
   const [dialogOpen, setDialogOpen] = useState(false);
 
   return (
@@ -320,17 +329,16 @@ export function DeleteAccountSection({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <ShieldAlert className="h-5 w-5 text-red-600 dark:text-red-400 shrink-0" aria-hidden="true" />
-              <CardTitle as="h2">Danger Zone</CardTitle>
+              <CardTitle as="h2">{t("Danger Zone", "إجراءات حساسة")}</CardTitle>
             </div>
             <Badge variant="rose" size="sm">
-              Permanent Anonymization
+              {t("Permanent Anonymization", "إخفاء الهوية نهائيًا")}
             </Badge>
           </div>
           <CardDescription>
-            Deleting your account permanently scrubs your personal details while
-            retaining team project, task, comment, and audit log history under{" "}
+            {t("Deleting your account permanently scrubs your personal details while retaining team project, task, comment, and audit log history under", "يؤدي حذف الحساب إلى محو بياناتك الشخصية نهائيًا. ستبقى مشاريع الفريق ومهامه وتعليقاته وسجلات التدقيق محفوظة باسم")}{" "}
             <span className="font-medium text-slate-700 dark:text-slate-300">
-              Deleted User
+              {t("Deleted User", "مستخدم محذوف")}
             </span>
             .
           </CardDescription>
@@ -342,9 +350,9 @@ export function DeleteAccountSection({
             <div className="flex items-start gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50/70 p-3.5 text-xs text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300">
               <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400 mt-0.5" />
               <div className="space-y-0.5">
-                <p className="font-semibold">Eligible for Account Deletion</p>
+                <p className="font-semibold">{t("Eligible for Account Deletion", "يمكنك حذف حسابك")}</p>
                 <p className="text-emerald-700 dark:text-emerald-300/90">
-                  You do not own any workspaces and have no active assigned tasks.
+                  {t("You do not own any workspaces and have no active assigned tasks.", "لا تملك أي مساحة عمل وليست لديك مهام نشطة مسندة إليك.")}
                 </p>
               </div>
             </div>
@@ -354,11 +362,10 @@ export function DeleteAccountSection({
                 <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
                 <div className="space-y-1">
                   <p className="font-semibold">
-                    Resolve the following requirements before deleting your account
+                    {t("Resolve the following requirements before deleting your account", "أكمل الخطوات التالية قبل حذف حسابك")}
                   </p>
                   <p className="text-amber-800/90 dark:text-amber-300/90">
-                    Workspace ownership and active task responsibilities must be
-                    handed off to keep team workflows intact.
+                    {t("Workspace ownership and active task responsibilities must be handed off to keep team workflows intact.", "انقل ملكية مساحات العمل وسلّم المهام النشطة لضمان استمرار عمل الفريق.")}
                   </p>
                 </div>
               </div>
@@ -366,11 +373,10 @@ export function DeleteAccountSection({
               {eligibility.ownedTeams.length > 0 && (
                 <div className="mt-1 space-y-2 border-t border-amber-200/70 dark:border-amber-800/50 pt-3">
                   <p className="font-semibold text-amber-900 dark:text-amber-200">
-                    Owned Workspaces ({eligibility.ownedTeams.length})
+                    {t("Owned Workspaces", "مساحات العمل التي تملكها")} ({eligibility.ownedTeams.length})
                   </p>
                   <p className="text-amber-800/90 dark:text-amber-300/90">
-                    Ownership must be transferred to another active member before
-                    account deletion:
+                    {t("Ownership must be transferred to another active member before account deletion:", "يجب نقل الملكية إلى عضو نشط آخر قبل حذف الحساب.")}
                   </p>
                   <ul className="space-y-2">
                     {eligibility.ownedTeams.map((team) => (
@@ -378,19 +384,20 @@ export function DeleteAccountSection({
                         key={team.id}
                         className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 rounded-lg border border-amber-200/80 dark:border-amber-800/60 bg-white/80 dark:bg-slate-900/60 p-3"
                       >
-                        <div>
+                        <div className="min-w-0 wrap-anywhere">
                           <p className="font-semibold text-slate-900 dark:text-slate-100">
-                            {team.name}
+                            <bdi>{team.name}</bdi>
                           </p>
                           {team.memberCount <= 1 ? (
                             <p className="text-[11px] text-amber-700 dark:text-amber-300 mt-0.5">
-                              You are the only member. Add another member before
-                              transferring ownership.
+                              {t("You are the only member. Add another member before transferring ownership.", "أنت العضو الوحيد. أضف عضوًا آخر قبل نقل الملكية.")}
                             </p>
                           ) : (
                             <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                              {team.memberCount} members &bull; Transfer ownership
-                              in team settings
+                              {t(
+                                `${team.memberCount} members • Transfer ownership in team settings`,
+                                `عدد الأعضاء ${team.memberCount} • انقل الملكية من إعدادات الفريق`
+                              )}
                             </p>
                           )}
                         </div>
@@ -398,7 +405,7 @@ export function DeleteAccountSection({
                           href={`/teams/${team.id}/settings`}
                           className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 dark:text-teal-400 hover:underline shrink-0"
                         >
-                          <span>Team Settings</span>
+                          <span>{t("Team Settings", "إعدادات الفريق")}</span>
                           <ExternalLink className="h-3.5 w-3.5" />
                         </Link>
                       </li>
@@ -410,13 +417,13 @@ export function DeleteAccountSection({
               {eligibility.activeAssignedTaskCount > 0 && (
                 <div className="mt-1 space-y-1 border-t border-amber-200/70 dark:border-amber-800/50 pt-3">
                   <p className="font-semibold text-amber-900 dark:text-amber-200">
-                    Active Assigned Tasks ({eligibility.activeAssignedTaskCount})
+                    {t("Active Assigned Tasks", "المهام النشطة المسندة إليك")} ({eligibility.activeAssignedTaskCount})
                   </p>
                   <p className="text-amber-800/90 dark:text-amber-300/90">
-                    You have {eligibility.activeAssignedTaskCount} active assigned{" "}
-                    {eligibility.activeAssignedTaskCount === 1 ? "task" : "tasks"}{" "}
-                    not marked Done. Reassign or complete them before deleting
-                    your account.
+                    {t(
+                      `You have ${eligibility.activeAssignedTaskCount} active assigned ${eligibility.activeAssignedTaskCount === 1 ? "task" : "tasks"} not marked Done. Reassign or complete them before deleting your account.`,
+                      "لا تزال لديك مهام غير مكتملة. أعد إسنادها أو أكملها قبل حذف حسابك."
+                    )}
                   </p>
                 </div>
               )}
@@ -427,10 +434,10 @@ export function DeleteAccountSection({
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-2 border-t border-slate-100 dark:border-slate-800">
             <div className="text-xs text-slate-600 dark:text-slate-400 space-y-0.5">
               <p className="font-medium text-slate-700 dark:text-slate-300">
-                Permanently delete and anonymize this account
+                {t("Permanently delete and anonymize this account", "حذف هذا الحساب وإخفاء هويته نهائيًا")}
               </p>
               <p>
-                All active sessions across devices will be terminated immediately.
+                {t("All active sessions across devices will be terminated immediately.", "سيتم تسجيل خروجك فورًا من جميع الأجهزة.")}
               </p>
             </div>
             <Button
@@ -442,7 +449,7 @@ export function DeleteAccountSection({
               leftIcon={<Trash2 className="h-4 w-4" aria-hidden="true" />}
               className="shrink-0"
             >
-              Delete Account
+              {t("Delete Account", "حذف الحساب")}
             </Button>
           </div>
         </CardContent>

@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/features/i18n/language";
+import { AuthorName } from "@/features/i18n/author-name";
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { CheckCircle2, Pencil, Trash2, User as UserIcon, FolderKanban, X } from "lucide-react";
@@ -53,6 +55,7 @@ function TaskDetailDialogBody({
   onStatusChanged,
   onCommentMutated,
 }: Omit<TaskDetailDialogProps, "isOpen" | "task"> & { task: TaskSummary }) {
+  const { locale, t, message } = useLanguage();
   const canManage = currentUserRole === "OWNER" || currentUserRole === "MANAGER";
   const canUpdateStatus = canManage || task.assignedToId === currentUserId;
   const [statusError, setStatusError] = useState<string | null>(null);
@@ -98,7 +101,10 @@ function TaskDetailDialogBody({
       onStatusChanged(
         result.data.noOp
           ? "Task status is unchanged."
-          : `Updated status to ${TASK_STATUS_LABELS[nextStatus]}.`,
+          : t(
+              `Updated status to ${TASK_STATUS_LABELS[nextStatus]}.`,
+              `تم تغيير الحالة إلى «${message(TASK_STATUS_LABELS[nextStatus])}».`,
+            ),
       );
       onClose();
     });
@@ -124,14 +130,14 @@ function TaskDetailDialogBody({
             id="task-detail-dialog-title"
             className="mt-2 text-lg font-semibold text-slate-900 dark:text-slate-100 break-words"
           >
-            {task.title}
+            <bdi>{task.title}</bdi>
           </h2>
         </div>
         <button
           type="button"
           onClick={() => !isBusy && onClose()}
           disabled={isBusy}
-          aria-label="Close dialog"
+          aria-label={t("Close dialog", "إغلاق النافذة")}
           className="rounded-lg p-1.5 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 shrink-0 min-h-[44px] min-w-[44px] md:min-h-[36px] md:min-w-[36px] inline-flex items-center justify-center disabled:opacity-50"
         >
           <X className="h-4 w-4" aria-hidden="true" />
@@ -144,46 +150,46 @@ function TaskDetailDialogBody({
             role="alert"
             className="rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/50 px-3.5 py-2.5 text-xs text-rose-700 dark:text-rose-300"
           >
-            {statusError}
+            {message(statusError)}
           </div>
         ) : null}
 
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-            Description
+            {t("Description", "الوصف")}
           </p>
           <p className="mt-1.5 text-sm text-slate-700 dark:text-slate-300 whitespace-pre-wrap break-words">
-            {task.description ?? "No description provided."}
+            <bdi>{task.description ?? t("No description provided.", "لم يُضف وصف.")}</bdi>
           </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-4">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-              Project
+              {t("Project", "المشروع")}
             </p>
             <Link
               href={`/teams/${teamId}/projects/${task.project.id}`}
               className="mt-1 inline-flex items-center gap-1.5 text-sm font-medium text-teal-700 dark:text-teal-400 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 rounded-sm"
             >
               <FolderKanban className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>{task.project.name}</span>
+              <span><bdi>{task.project.name}</bdi></span>
             </Link>
           </div>
 
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-              Assignee
+              {t("Assignee", "المسؤول")}
             </p>
             <p className="mt-1 inline-flex items-center gap-1.5 text-sm font-medium text-slate-900 dark:text-slate-100">
               <UserIcon className="h-3.5 w-3.5 shrink-0 text-slate-500 dark:text-slate-400" aria-hidden="true" />
-              <span>{task.assignee?.name ?? "Unassigned"}</span>
+              <span><bdi>{task.assignee?.name ?? t("Unassigned", "غير مسندة")}</bdi></span>
             </p>
           </div>
 
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-              Due Date
+              {t("Due Date", "تاريخ الاستحقاق")}
             </p>
             <div className="mt-1">
               <TaskDueDate
@@ -196,15 +202,15 @@ function TaskDetailDialogBody({
 
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-              Created / Updated
+              {t("Created / Updated", "الإنشاء والتحديث")}
             </p>
             <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-              Created by {task.createdBy.name ?? "Unknown"} on{" "}
-              {formatUtcDateLabel(task.createdAt) ?? "—"}
+              {t("Created by", "أنشأها")} <AuthorName author={task.createdBy} /> {t("on", "في")}{" "}
+              {formatUtcDateLabel(task.createdAt, locale) ?? "—"}
             </p>
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              Updated by {task.updatedBy?.name ?? "Unknown"} on{" "}
-              {formatUtcDateLabel(task.updatedAt) ?? "—"}
+              {t("Updated by", "آخر تعديل بواسطة")} <AuthorName author={task.updatedBy} /> {t("on", "في")}{" "}
+              {formatUtcDateLabel(task.updatedAt, locale) ?? "—"}
             </p>
           </div>
         </div>
@@ -215,7 +221,7 @@ function TaskDetailDialogBody({
               htmlFor="detail-task-status"
               className="text-xs font-medium text-slate-700 dark:text-slate-200"
             >
-              Update Status
+              {t("Update Status", "تحديث الحالة")}
             </label>
             <select
               id="detail-task-status"
@@ -228,7 +234,7 @@ function TaskDetailDialogBody({
             >
               {TASK_STATUS_VALUES.map((value) => (
                 <option key={value} value={value}>
-                  {TASK_STATUS_LABELS[value]}
+                  {message(TASK_STATUS_LABELS[value])}
                 </option>
               ))}
             </select>
@@ -245,14 +251,14 @@ function TaskDetailDialogBody({
                 className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400"
                 aria-hidden="true"
               />
-              <span>{commentNotice}</span>
+              <span>{message(commentNotice)}</span>
             </span>
             <button
               type="button"
               onClick={() => setCommentNotice(null)}
               className="inline-flex min-h-[44px] md:min-h-0 items-center px-1 text-[11px] font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 rounded-sm shrink-0"
             >
-              Dismiss
+              {t("Dismiss", "إخفاء")}
             </button>
           </div>
         ) : null}
@@ -280,8 +286,8 @@ function TaskDetailDialogBody({
                   onEdit(task);
                 }}
               >
-                <Pencil className="h-3.5 w-3.5 mr-1.5" aria-hidden="true" />
-                Edit Task
+                <Pencil className="h-3.5 w-3.5 me-1.5" aria-hidden="true" />
+                {t("Edit Task", "تعديل المهمة")}
               </Button>
               <Button
                 type="button"
@@ -293,8 +299,8 @@ function TaskDetailDialogBody({
                   onDelete(task);
                 }}
               >
-                <Trash2 className="h-3.5 w-3.5 mr-1.5" aria-hidden="true" />
-                Delete
+                <Trash2 className="h-3.5 w-3.5 me-1.5" aria-hidden="true" />
+                {t("Delete", "حذف")}
               </Button>
             </div>
           ) : (
@@ -308,7 +314,7 @@ function TaskDetailDialogBody({
             disabled={isBusy}
             onClick={onClose}
           >
-            Close
+            {t("Close", "إغلاق")}
           </Button>
         </div>
       </div>

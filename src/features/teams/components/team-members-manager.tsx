@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/features/i18n/language";
 import { useState } from "react";
 import type { TeamMemberSummary, TeamRole } from "@/features/teams/server";
 import { publishTeamSyncEvent } from "@/features/teams/lib/team-sync";
@@ -22,6 +23,7 @@ export function TeamMembersManager({
   currentUserRole,
   currentUserId,
 }: TeamMembersManagerProps) {
+  const { t } = useLanguage();
   const [members, setMembers] = useState<TeamMemberSummary[]>(initialMembers);
   const [prevInitialMembers, setPrevInitialMembers] = useState<TeamMemberSummary[]>(initialMembers);
   const [addMemberDialogOpen, setAddMemberDialogOpen] = useState(false);
@@ -49,24 +51,24 @@ export function TeamMembersManager({
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-            Workspace Roster ({members.length})
+            {t("Workspace Roster", "أعضاء مساحة العمل")} ({members.length})
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             {isOwner
-              ? "You have full owner permissions to manage members, assign roles, and transfer ownership."
-              : "Active workspace members and their assigned roles."}
+              ? t("You have full owner permissions to manage members, assign roles, and transfer ownership.", "بصفتك المالك، يمكنك إدارة الأعضاء وتعيين الأدوار ونقل الملكية.")
+              : t("Active workspace members and their assigned roles.", "أعضاء مساحة العمل النشطون وأدوارهم.")}
           </p>
         </div>
 
         {isOwner && (
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <Button
               variant="outline"
               size="sm"
               onClick={() => setTransferDialogOpen(true)}
               leftIcon={<Shuffle className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" />}
             >
-              Transfer Ownership
+              {t("Transfer Ownership", "نقل الملكية")}
             </Button>
             <Button
               variant="primary"
@@ -74,7 +76,7 @@ export function TeamMembersManager({
               onClick={() => setAddMemberDialogOpen(true)}
               leftIcon={<UserPlus className="h-3.5 w-3.5" />}
             >
-              Add Member
+              {t("Add Member", "إضافة عضو")}
             </Button>
           </div>
         )}

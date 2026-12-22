@@ -83,6 +83,10 @@ The project leverages modern full-stack web technologies with a strong preferenc
 
 ---
 
+### Phase 5 (Post-MVP Extension): Workspace AI Assistant
+
+Authenticated team members can ask about current workspace records in Arabic or English. Google AI Studio selects scoped Prisma tools. Users review task proposals before saving changes.
+
 ## 6. Related Documents
 
 - [REQUIREMENTS.md](file:///c:/Users/Rc-2026/Desktop/ai-powered-project-management-system/docs/REQUIREMENTS.md) — Detailed functional and non-functional specifications.

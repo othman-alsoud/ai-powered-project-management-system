@@ -1,6 +1,8 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  color-scheme: light;
   /* Default base theme */
   --background: #F8FAFC;
   --foreground: #0F172A;
@@ -67,58 +69,8 @@
   --color-accent-light: #F0FDFA;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0B1120;
-    --foreground: #F1F5F9;
-
-    --color-bg-canvas: #0B1120;
-    --color-bg-base: #0B1120;
-    --color-bg-surface: #111C33;
-    --color-bg-elevated: #152238;
-    --color-bg-muted: #0F1A2E;
-    --color-bg-hover: #1A2744;
-    --color-bg-surface-hover: #16243F;
-    --color-bg-selected: #1E3058;
-    --color-bg-overlay: rgba(0, 0, 0, 0.75);
-
-    --color-border-subtle: #1E293B;
-    --color-border-default: #334155;
-    --color-border-strong: #475569;
-    --color-border-focus: #14B8A6;
-    --color-border-destructive: #7F1D1D;
-    --color-border-warning: #78350F;
-
-    --color-text-primary: #F1F5F9;
-    --color-text-secondary: #CBD5E1;
-    --color-text-muted: #94A3B8;
-    --color-text-disabled: #475569;
-    --color-text-on-accent: #042F2E;
-    --color-text-destructive: #F87171;
-    --color-text-warning: #FCD34D;
-    --color-text-link: #14B8A6;
-
-    --color-accent-primary: #14B8A6;
-    --color-accent-primary-hover: #0D9488;
-    --color-accent-secondary: #34D399;
-    --color-accent-light: #042F2E;
-
-    --color-status-todo: #94A3B8;
-    --color-status-in-progress: #38BDF8;
-    --color-status-in-review: #A78BFA;
-    --color-status-done: #34D399;
-
-    --color-priority-high: #FB7185;
-    --color-priority-medium: #FCD34D;
-    --color-priority-low: #94A3B8;
-
-    --color-destructive: #EF4444;
-    --color-destructive-bg: #450A0A;
-    --color-warning-bg: #3B2005;
-  }
-}
-
 .dark {
+  color-scheme: dark;
   --background: #0B1120;
   --foreground: #F1F5F9;
 
@@ -224,4 +176,13 @@ body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Preserve joined Arabic letters even in labels styled with tracking utilities. */
+:lang(ar) {
+  letter-spacing: normal;
+}
+
+html[dir="rtl"] :is(input[type="email"], input[type="url"], input[type="tel"], input[type="password"]) {
+  direction: ltr;
 }

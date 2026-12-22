@@ -69,6 +69,7 @@ src/
 │   ├── layout.tsx              # Root HTML shell
 │   └── page.tsx                # Marketing landing / redirect
 ├── features/                   # Modular domain logic
+│   ├── assistant/              # Workspace assistant tools, provider and chat UI
 │   ├── auth/                   # Auth components, forms, session helpers
 │   ├── teams/                  # Team context, membership, switching logic
 │   ├── projects/               # Project queries, server actions, components
@@ -86,6 +87,8 @@ src/
 ```
 
 ---
+
+The assistant module runs askAssistant as an authenticated Server Action. Its provider uses https://generativelanguage.googleapis.com/v1beta/openai/chat/completions with server-only GEMINI_API_KEY and default GEMINI_MODEL=gemini-3.1-flash-lite. Read tools use scoped Prisma queries directly. Confirmations reuse createTaskAction and updateTaskStatusAction.
 
 ## 3. Server Components vs. Client Components
 

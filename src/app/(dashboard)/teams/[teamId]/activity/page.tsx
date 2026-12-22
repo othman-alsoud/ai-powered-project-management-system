@@ -1,3 +1,5 @@
+import { T } from "@/features/i18n/language";
+import { translateMessage } from "@/features/i18n/messages";
 import { History } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { ActivityTimeline } from "@/features/activity/components/activity-timeline";
@@ -37,15 +39,15 @@ export default async function TeamActivityPage(props: TeamActivityPageProps) {
         <div className="flex flex-col gap-2 border-b border-slate-200 dark:border-slate-800 pb-6">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Workspace
+              <T en="Workspace" ar="مساحة العمل" />
             </span>
             <span className="text-xs text-slate-400">/</span>
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Activity
+              <T en="Activity" ar="النشاط" />
             </span>
             <span className="text-xs text-slate-400">/</span>
             <Badge variant="teal" size="sm">
-              {role}
+              <T en={role} ar={translateMessage(role, "ar")} />
             </Badge>
           </div>
           <div className="flex items-center gap-2.5">
@@ -54,13 +56,13 @@ export default async function TeamActivityPage(props: TeamActivityPageProps) {
               aria-hidden="true"
             />
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-              Team Activity
+              <T en="Team Activity" ar="نشاط الفريق" />
             </h1>
           </div>
           <p className="text-sm text-slate-600 dark:text-slate-400">
-            Chronological audit stream of project, task, comment, and membership changes in{" "}
+            <T en="Chronological audit stream of project, task, comment, and membership changes in" ar="سجلّ زمني للتغييرات في المشاريع والمهام والتعليقات والعضوية في" />{" "}
             <span className="font-medium text-slate-800 dark:text-slate-200">
-              {team.name}
+              <bdi>{team.name}</bdi>
             </span>
             .
           </p>

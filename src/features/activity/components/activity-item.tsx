@@ -1,5 +1,6 @@
 "use client";
 
+import { useLanguage } from "@/features/i18n/language";
 import Link from "next/link";
 import { FolderKanban, CheckSquare, User as UserIcon, UserX } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -15,8 +16,9 @@ export function ActivityItem({
   item,
   hideProjectBadge = false,
 }: ActivityItemProps) {
-  const formatted = formatActivityEntry(item);
-  const timestampLabel = formatUtcActivityTimestamp(item.createdAt);
+  const { t, locale } = useLanguage();
+  const formatted = formatActivityEntry(item, locale);
+  const timestampLabel = formatUtcActivityTimestamp(item.createdAt, locale);
   const actorInitial = item.actor.name.trim().charAt(0).toUpperCase() || "?";
 
   return (
@@ -42,7 +44,7 @@ export function ActivityItem({
       {/* Main Content */}
       <div className="min-w-0 flex-1 flex flex-col gap-1.5">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-          <p className="text-sm text-slate-700 dark:text-slate-300 leading-snug break-words">
+          <p className="text-sm text-slate-700 dark:text-slate-300 leading-snug min-w-0 [overflow-wrap:anywhere]">
             <span
               className={`font-semibold ${
                 item.actor.isDeleted
@@ -50,7 +52,7 @@ export function ActivityItem({
                   : "text-slate-900 dark:text-slate-100"
               }`}
             >
-              {item.actor.name}
+              <bdi>{item.actor.isDeleted ? t("Deleted User", "مستخدم محذوف") : item.actor.name}</bdi>
             </span>{" "}
             <span>{formatted.summary}</span>
           </p>
@@ -76,13 +78,13 @@ export function ActivityItem({
                 className="inline-flex items-center gap-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 px-2 py-0.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-teal-600 hover:text-teal-700 dark:hover:text-teal-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 max-w-full"
               >
                 <FolderKanban className="h-3 w-3 shrink-0" aria-hidden="true" />
-                <span className="truncate max-w-[200px]">{item.project.label}</span>
+                <span className="truncate max-w-[200px]"><bdi>{item.project.label}</bdi></span>
               </Link>
             ) : (
               <span className="inline-flex items-center gap-1 rounded-md border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800/40 px-2 py-0.5 text-xs text-slate-700 dark:text-slate-400">
                 <FolderKanban className="h-3 w-3 shrink-0" aria-hidden="true" />
                 <span className="truncate max-w-[200px]">
-                  {`${item.project.label} (deleted)`}
+                  {t(`${item.project.label} (deleted)`, `\u2068${item.project.label}\u2069 (محذوف)`)}
                 </span>
               </span>
             )
@@ -95,13 +97,15 @@ export function ActivityItem({
                 className="inline-flex items-center gap-1 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-0.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-teal-600 hover:text-teal-700 dark:hover:text-teal-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 dark:focus-visible:ring-teal-400 max-w-full"
               >
                 <CheckSquare className="h-3 w-3 shrink-0" aria-hidden="true" />
-                <span className="truncate max-w-[220px]">{item.task.label}</span>
+                <span className="truncate max-w-[220px]"><bdi>{item.task.label}</bdi></span>
               </Link>
             ) : (
               <span className="inline-flex items-center gap-1 rounded-md border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800/40 px-2 py-0.5 text-xs text-slate-700 dark:text-slate-400">
                 <CheckSquare className="h-3 w-3 shrink-0" aria-hidden="true" />
                 <span className="truncate max-w-[220px]">
-                  {`${item.task.label}${item.task.isDeleted ? " (deleted)" : ""}`}
+                  {item.task.isDeleted
+                    ? t(`${item.task.label} (deleted)`, `\u2068${item.task.label}\u2069 (محذوفة)`)
+                    : <bdi>{item.task.label}</bdi>}
                 </span>
               </span>
             )
